@@ -1,0 +1,39 @@
+# SIA Faculty ERP 2.0 – Implementation Roadmap
+
+## Product scope
+
+Complete College ERP focused on faculty and academic administration. No AI automation or predictive analytics. A role-aware chatbot may explain modules and answer natural-language questions by retrieving only records the signed-in user is authorized to see. The chatbot must not approve leave, change timetables, assign workload, or mutate records.
+
+## Roles
+
+- Administrator: institution configuration, users, departments, academic structure and system-wide reporting.
+- Principal: institution-wide oversight, approvals and management reports.
+- HOD: department faculty, workload, timetable, leave and department reports.
+- Faculty: own timetable, workload, leave, teaching register and development portfolio.
+- IQAC Coordinator: accreditation criteria, evidence collection, verification and reports.
+- HR / Office: faculty service records, qualifications, documents and leave administration.
+
+## Delivery phases
+
+1. Foundation and domain design: preserve the current prototype, create API project, define entities and role permissions.
+2. Secure identity and database: PostgreSQL, migrations, password hashing, JWT sessions, server-side RBAC and audit events.
+3. Core college setup: departments, faculty, designations, academic years, semesters, courses, subjects and rooms.
+4. Academic operations: workload allocation, timetable, teaching register, attendance, substitutions and conflict checks.
+5. HR and faculty services: leave, service records, documents and faculty development.
+6. IQAC / NAAC: criteria, evidence, verification status and report exports.
+7. Institutional analytics and reports: transparent, filterable dashboards and CSV/PDF exports.
+8. ERP assistant chatbot: permission-filtered read-only tools, grounded answers, citations to ERP records and safe fallback when data is unavailable.
+9. QA and handover: automated tests, role-by-role acceptance testing, backup/restore, documentation and GitHub synchronization. No deployment until explicitly requested.
+
+## Initial domain entities
+
+User, Role, Permission, Department, FacultyProfile, Designation, AcademicYear, Semester, Program, Course, Subject, Room, WorkloadAssignment, TimetableSlot, TeachingSession, FacultyAttendance, LeaveRequest, SubstituteAssignment, ExtraHourRequest, FacultyDevelopmentActivity, Publication, Document, AccreditationCriterion, EvidenceRecord, Notification and AuditEvent.
+
+## Non-negotiable rules
+
+- Enforce permissions on the server for every protected endpoint.
+- Faculty users can access only their own records; HODs only their department; Principal and authorized administrators have institution scope.
+- Chatbot is read-only and uses the same permission checks as normal API endpoints.
+- All consequential changes require explicit user action and create audit events.
+- Keep the current prototype until replacement modules pass acceptance tests.
+- Local-first development; no deployment in this project phase.
