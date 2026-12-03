@@ -25,6 +25,45 @@ th{background:#f5f8fb;color:#50647a}td,th{padding:13px 11px}tbody tr:hover td{ba
 .toast{box-shadow:0 10px 30px #10263d30}
 @media(max-width:850px){main{padding:16px}.panel{padding:16px}header{position:relative}}
 </style>
+
+<style id="sia-ui-refresh">
+/* UI refresh: clearer hierarchy, calmer surfaces, and stronger responsive behavior. */
+:root{color-scheme:light;--ink:#172b43;--muted:#65778d;--teal:#087f8c;--teal-dark:#086b78;--line:#e3eaf2;--surface:#fff;--canvas:#f3f7fb;--shadow:0 10px 30px rgba(20,45,70,.055)}
+html{scroll-behavior:smooth}body{background:radial-gradient(ellipse at 88% 0%,rgba(14,154,165,.055),transparent 34%),var(--canvas);color:var(--ink);letter-spacing:.005em}
+button{min-height:38px;border:1px solid transparent;font-weight:650;box-shadow:0 1px 2px rgba(16,38,61,.04)}
+button:not(:disabled):hover{filter:none;background-color:#e3edf3;box-shadow:0 4px 12px rgba(16,38,61,.08)}
+button.primary{background:linear-gradient(135deg,#087f8c,#119aa3);box-shadow:0 4px 10px rgba(8,127,140,.16)}
+button.primary:hover{background:linear-gradient(135deg,#076d78,#0c8791)}
+button.danger{border-color:#f7d9dd;background:#fff5f5}
+input,select,textarea{min-height:40px;border-color:#d6e0e9;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#159ba5;box-shadow:0 0 0 4px rgba(21,155,165,.12)}
+.login{min-height:100svh;gap:0;background:linear-gradient(135deg,#f4f8fb,#eef5f8)}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(circle at 82% 16%,rgba(60,183,184,.32),transparent 31%),linear-gradient(145deg,#10263d 0%,#12495b 58%,#087f8c 120%);padding:clamp(36px,7vw,100px)}
+.hero:after{content:"";position:absolute;z-index:-1;width:420px;height:420px;border:1px solid rgba(255,255,255,.10);border-radius:50%;right:-190px;bottom:-210px;box-shadow:0 0 0 38px rgba(255,255,255,.025),0 0 0 78px rgba(255,255,255,.02)}
+.hero p{max-width:560px;font-size:15px}.hero h1{max-width:650px;letter-spacing:-1.7px}
+.loginform{padding:clamp(18px,4vw,56px)}.loginbox{border:1px solid rgba(219,229,238,.9);border-radius:22px;padding:clamp(22px,3vw,36px);box-shadow:0 24px 70px rgba(16,38,61,.10)}
+.loginbox h2{font-size:23px;letter-spacing:-.5px}.loginbox form{gap:15px}.demo{border:1px solid #e5edf3;background:#f7fafc;color:#53677d}
+.shell{grid-template-columns:252px minmax(0,1fr);background:var(--canvas)}
+aside{background:linear-gradient(180deg,#10283f 0%,#153950 58%,#123247 100%);padding:23px 15px;box-shadow:8px 0 28px rgba(16,40,63,.06)}
+.brand{gap:12px;padding:6px 8px 20px;margin-bottom:18px;border-bottom:1px solid rgba(220,238,247,.12)}.brand strong{font-size:14px;letter-spacing:.02em}.brand small{display:block;margin-top:3px;font-size:11px}
+nav{gap:5px}nav button{position:relative;min-height:42px;padding:11px 13px;border:1px solid transparent;border-radius:10px;font-size:13px;letter-spacing:.01em}nav button:hover{background:rgba(255,255,255,.075);transform:translateX(2px);box-shadow:none}nav button.active{background:linear-gradient(90deg,rgba(25,112,133,.95),rgba(25,112,133,.55));border-color:rgba(159,226,224,.13);box-shadow:inset 3px 0 #80d6d1}
+header{min-height:68px;padding:13px clamp(16px,2.5vw,34px);border-bottom:1px solid var(--line);box-shadow:0 3px 14px rgba(23,43,67,.035);backdrop-filter:blur(12px)}header .right{gap:8px}
+main{max-width:1680px;padding:30px clamp(17px,2.6vw,40px)}.intro{margin-bottom:22px}.intro h1{font-size:clamp(23px,2vw,29px);letter-spacing:-.8px;margin-bottom:4px}
+.cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:15px;margin-bottom:22px}
+.metric,.panel{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.metric{position:relative;overflow:hidden;padding:19px 20px;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.metric:after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#0b8994,#59c4bf);opacity:.8}
+.metric:hover{transform:translateY(-3px);border-color:#d2e5e9;box-shadow:0 14px 30px rgba(18,55,76,.09)}.metric b{font-size:clamp(25px,2.2vw,31px);letter-spacing:-1px;color:var(--teal-dark)}.metric small{font-size:11px;letter-spacing:.025em;text-transform:uppercase;font-weight:700;color:#74869a}
+.panel{padding:22px;margin-bottom:20px}.panel h2{font-size:17px;letter-spacing:-.35px;margin-bottom:15px}.twocol{gap:20px}
+.toolbar{gap:9px;margin-bottom:16px}.toolbar input,.toolbar select{min-height:38px;border-radius:9px}
+.scroll{border:1px solid #e8edf3;border-radius:11px}table{min-width:680px}th{background:#f5f8fb;color:#52677d;font-size:11px;letter-spacing:.045em;text-transform:uppercase;font-weight:750}td,th{padding:13px 12px}tbody tr:nth-child(even) td{background:#fcfdfe}tbody tr:hover td{background:#f3fafb}
+.pill{border:1px solid rgba(52,87,120,.07);font-weight:700;padding:4px 9px}.notice{background:#fff9eb;border-color:#f1e3c2;color:#755719}.bar{background:#edf2f6}.bar span{background:linear-gradient(90deg,#087f8c,#47b8b3)}
+.toast{border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#143c50;box-shadow:0 12px 32px rgba(16,38,61,.22)}
+dialog{border:1px solid #e3eaf1;border-radius:18px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 80px rgba(10,30,48,.24)}dialog::backdrop{backdrop-filter:blur(3px);background:rgba(10,30,48,.52)}
+@media(max-width:850px){.shell{grid-template-columns:minmax(0,1fr)}aside{box-shadow:14px 0 38px rgba(8,27,43,.2)}header{position:sticky;top:0;z-index:8}.hero{min-height:250px;padding:30px 24px}.hero h1{font-size:clamp(28px,7vw,40px)}.loginform{padding:20px 14px}.loginbox{max-width:480px}main{padding:18px 14px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.metric{padding:15px}.panel{padding:16px;margin-bottom:15px}.twocol{gap:14px}}
+@media(max-width:430px){.cards{grid-template-columns:1fr 1fr}.metric b{font-size:24px}.metric{padding:13px}.metric small{font-size:10px}header{gap:8px}.loginbox{padding:22px 18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
 </head><body><div id="app"></div><dialog id="modal"></dialog><div id="toast" class="toast hide" role="status"></div><script>
 'use strict';
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), id=()=>globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2), clone=x=>JSON.parse(JSON.stringify(x)), today=()=>new Date().toISOString().slice(0,10), weekOf=d=>{let a=new Date(d+'T12:00:00Z');a.setUTCDate(a.getUTCDate()-((a.getUTCDay()+6)%7));return a.toISOString().slice(0,10)}, currentWeek=weekOf(today());
