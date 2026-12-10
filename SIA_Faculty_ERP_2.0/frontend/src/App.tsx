@@ -66,6 +66,7 @@ const dashboards: Record<Role,DashboardConfig> = {
       {primary:'Management Studies',secondary:'Department',values:['Mr. Rohan Desai','12','Report pending'],status:'Pending',tone:'blue'}
     ],
     actions:[{label:'Review approvals',icon:ClipboardCheck,target:'Approvals'},{label:'Department performance',icon:ChartNoAxesCombined,target:'Department Performance'},{label:'Open reports',icon:FileText,target:'Reports'}]
+  },
   Chairman: {
     eyebrow:'CHAIRMAN / GOVERNANCE',welcome:'Institutional governance',description:'Institution-wide strategic oversight, institutional performance and major governance information.',
     metrics:[
