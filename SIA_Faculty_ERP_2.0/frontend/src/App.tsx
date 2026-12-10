@@ -245,13 +245,21 @@ function ManagementModule({page,role}:{page:string;role:Role}) {
   </section>;
 }
 
+function loadDemoSession():{role:Role;authenticated:boolean} {
+  try {
+    const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
+    if(saved){const parsed=JSON.parse(saved) as {role?:Role};if(parsed.role&&Object.prototype.hasOwnProperty.call(workspaces,parsed.role))return {role:parsed.role,authenticated:true};}
+  } catch {}
+  return {role:'Administrator',authenticated:false};
+}
 export default function App() {
-  const [role,setRole]=useState<Role>('Administrator');
+  const [initialSession]=useState(loadDemoSession);
+  const [role,setRole]=useState<Role>(initialSession.role);
   const [page,setPage]=useState('Overview');
   const [dark,setDark]=useState(()=>localStorage.getItem('sia-theme')!=='light');
   const [mobile,setMobile]=useState(false);
   const [query,setQuery]=useState('');
-  const [authenticated,setAuthenticated]=useState(false);
+  const [authenticated,setAuthenticated]=useState(initialSession.authenticated);
   const [loginEmail,setLoginEmail]=useState('');
   const [loginPassword,setLoginPassword]=useState('');
   const [showPassword,setShowPassword]=useState(false);
@@ -267,9 +275,11 @@ export default function App() {
     event.preventDefault();
     if(!loginEmail.trim()||!loginPassword.trim()){setLoginMessage('Enter an email address and password to continue.');return;}
     setLoginMessage('');
+    const demoSession=JSON.stringify({role,email:loginEmail.trim()});
+    if(rememberDevice){localStorage.setItem('sia-demo-session',demoSession);sessionStorage.removeItem('sia-demo-session');}
+    else{sessionStorage.setItem('sia-demo-session',demoSession);localStorage.removeItem('sia-demo-session');}
     setAuthenticated(true);
     setPage('Overview');
-    if(rememberDevice)localStorage.setItem('sia-demo-role',role);
   };
   if(!authenticated) return <div className={'app auth-app '+(dark?'dark':'light')}>
     <section className="auth-showcase">
@@ -317,7 +327,7 @@ export default function App() {
       <div className="workspace-identity"><ShieldCheck size={16}/><span><small>SIGNED IN AS</small><b>{role}</b></span></div>
       <div className="eyebrow side-label">YOUR MENU</div>
       <nav>{nav.map((item,i)=>{const Icon=allIcons[i%allIcons.length];return <button key={item} className={'nav-item '+(page===item?'active':'')} onClick={()=>go(item)}><Icon size={17}/><span>{item}</span>{item==='Approvals'&&<em>{role==='Administrator'?'12':'05'}</em>}</button>})}</nav>
-      <div className="sidebar-bottom"><div className="help-card"><LifeBuoy size={18}/><b>Need assistance?</b><small>Visit the ERP help centre</small><button onClick={()=>go('Help & Support')}>Open help centre</button></div><div className="profile"><div className="avatar">ER</div><div><b>ERP Demo User</b><small>{role}</small></div><button className="signout-btn" onClick={()=>{setAuthenticated(false);setLoginPassword('');setPage('Overview');setQuery('')}} title="Sign out" aria-label="Sign out"><ArrowRight size={17}/></button></div></div>
+      <div className="sidebar-bottom"><div className="help-card"><LifeBuoy size={18}/><b>Need assistance?</b><small>Visit the ERP help centre</small><button onClick={()=>go('Help & Support')}>Open help centre</button></div><div className="profile"><div className="avatar">ER</div><div><b>ERP Demo User</b><small>{role}</small></div><button className="signout-btn" onClick={()=>{setAuthenticated(false);localStorage.removeItem('sia-demo-session');sessionStorage.removeItem('sia-demo-session');setLoginPassword('');setLoginEmail('');setPage('Overview');setQuery('')}} title="Sign out" aria-label="Sign out"><ArrowRight size={17}/></button></div></div>
     </aside>
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
