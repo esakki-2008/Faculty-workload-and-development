@@ -475,7 +475,7 @@ function ReportsModule({role}:{role:Role}) {
  const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
  const pendingLeaves=visibleLeaves.filter(x=>x.status==='Pending').length;
  const presentCount=visibleAttendance.filter(x=>x.status==='Present').length;
- const reportNote='Filters: '+academicYear+' · '+semester+' · '+visibleDepartment+' · '+(isFaculty?ownName:person)+'. '+(semester!=='All semesters'?'Semester is a report context only; current demo records do not store semester metadata. ':'')+'Records without an academic-year field are included in the selected report context.';
+ const reportNote='Report context: '+academicYear+' · '+semester+' · '+visibleDepartment+' · '+(isFaculty?ownName:person)+'. Academic year and semester are labels only because current demo records are not consistently tagged with session or semester metadata; department and faculty filters are applied to the data.';
  const csvCell=(value:unknown)=>'"'+String(value??'').replace(/"/g,'""')+'"';
  const exportCsv=(filename:string,headers:string[],rows:(string|number)[][])=>{
   const csv=[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
