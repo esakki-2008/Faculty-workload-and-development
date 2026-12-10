@@ -245,6 +245,75 @@ function ManagementModule({page,role}:{page:string;role:Role}) {
   </section>;
 }
 
+
+type WorkRecord={id:string;faculty:string;department:string;assigned:number;completed:number;approvedExtra:number};
+type TimetableRecord={id:string;day:string;start:string;end:string;faculty:string;subject:string;className:string;room:string;status:'Scheduled'|'Completed'|'Cancelled';substitute?:string};
+const initialWork:WorkRecord[]=[
+{id:'WL-014',faculty:'Dr. Meera Shah',department:'Information Technology',assigned:16,completed:14,approvedExtra:0},
+{id:'WL-018',faculty:'Prof. Karan Joshi',department:'Information Technology',assigned:16,completed:16,approvedExtra:0},
+{id:'WL-026',faculty:'Ms. Priya Nair',department:'Information Technology',assigned:16,completed:12,approvedExtra:0},
+{id:'WL-033',faculty:'Mr. Sameer Khan',department:'Computer Science',assigned:16,completed:10,approvedExtra:0}];
+const initialTimetable:TimetableRecord[]=[
+{id:'TT-01',day:'Monday',start:'09:00',end:'10:00',faculty:'Dr. Meera Shah',subject:'Database Management Systems',className:'SYBSc IT',room:'Room 204',status:'Completed'},
+{id:'TT-02',day:'Monday',start:'10:00',end:'11:00',faculty:'Prof. Karan Joshi',subject:'Web Technologies',className:'FYBSc IT',room:'Lab 2',status:'Scheduled'},
+{id:'TT-03',day:'Tuesday',start:'11:00',end:'12:00',faculty:'Ms. Priya Nair',subject:'Programming Fundamentals',className:'FYBSc IT',room:'Room 106',status:'Scheduled'},
+{id:'TT-04',day:'Wednesday',start:'10:00',end:'11:00',faculty:'Mr. Sameer Khan',subject:'Software Engineering',className:'TYBSc CS',room:'Room 204',status:'Scheduled'},
+{id:'TT-05',day:'Thursday',start:'12:00',end:'13:00',faculty:'Dr. Meera Shah',subject:'Cloud Computing',className:'TYBSc IT',room:'Lab 1',status:'Scheduled'}];
+function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
+ const [work,setWork]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
+ const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
+ const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
+ const [departments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
+ const [workForm,setWorkForm]=useState({faculty:'Dr. Meera Shah',department:'Information Technology',assigned:'16',completed:'0'});
+ const [slotForm,setSlotForm]=useState({day:'Monday',start:'09:00',end:'10:00',faculty:'Dr. Meera Shah',subject:'',className:'FYBSc IT',room:'Room 204'});
+ const [search,setSearch]=useState('');const [feedback,setFeedback]=useState('');const [clash,setClash]=useState('');
+ const [extraTarget,setExtraTarget]=useState<string|null>(null);const [extraHours,setExtraHours]=useState('1');
+ const isWorkload=page==='Workload Management'||page==='Workload Allocation'||page==='My Workload';
+ const isMy=page==='My Workload';const isMyTimetable=page==='My Timetable';
+ const title=isWorkload?(isMy?'My Workload':'Workload Management'):(isMyTimetable?'My Timetable':'Timetable');
+ const saveWork=(items:WorkRecord[])=>{setWork(items);localStorage.setItem('sia-workload-records',JSON.stringify(items));};
+ const saveSlots=(items:TimetableRecord[])=>{setSlots(items);localStorage.setItem('sia-timetable-records',JSON.stringify(items));};
+ const visibleWork=work.filter(w=>(!isMy||w.faculty==='Dr. Meera Shah')&&(w.faculty+' '+w.department).toLowerCase().includes(search.toLowerCase()));
+ const visibleSlots=slots.filter(s=>(!isMyTimetable||s.faculty==='Dr. Meera Shah')&&(s.day+' '+s.faculty+' '+s.subject+' '+s.className).toLowerCase().includes(search.toLowerCase()));
+ const updateWork=(id:string,field:'assigned'|'completed',value:number)=>saveWork(work.map(w=>w.id===id?{...w,[field]:Math.max(0,value)}:w));
+ const approveExtra=(id:string)=>{const hours=Math.max(0,Number(extraHours)||0);saveWork(work.map(w=>w.id===id?{...w,approvedExtra:w.approvedExtra+hours}:w));setExtraTarget(null);setFeedback('Extra hours approved and recorded.');};
+ const addWork=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();if(!workForm.faculty)return;const record:WorkRecord={id:'WL-'+Date.now(),faculty:workForm.faculty,department:workForm.department,assigned:Math.max(0,Number(workForm.assigned)||0),completed:Math.max(0,Number(workForm.completed)||0),approvedExtra:0};saveWork([record,...work.filter(w=>w.faculty!==record.faculty)]);setFeedback('Workload allocation saved in this browser.');};
+ const overlaps=(a:string,b:string,c:string,d:string)=>a<d&&c<b;
+ const addSlot=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();setClash('');if(slotForm.end<=slotForm.start){setClash('End time must be later than start time.');return;}
+ const conflict=slots.find(s=>s.day===slotForm.day&&s.status!=='Cancelled'&&overlaps(slotForm.start,slotForm.end,s.start,s.end)&&(s.faculty===slotForm.faculty||s.room.trim().toLowerCase()===slotForm.room.trim().toLowerCase()));
+ if(conflict){setClash(conflict.faculty===slotForm.faculty?'Faculty clash: '+slotForm.faculty+' already has '+conflict.subject+' ('+conflict.start+'–'+conflict.end+').':'Room clash: '+slotForm.room+' is already booked for '+conflict.subject+' ('+conflict.start+'–'+conflict.end+').');return;}
+ saveSlots([{id:'TT-'+Date.now(),...slotForm,status:'Scheduled'},...slots]);setFeedback('Timetable slot added. No faculty or room clash detected.');setSlotForm({...slotForm,subject:''});};
+ const markCompleted=(id:string)=>{const slot=slots.find(s=>s.id===id);if(!slot||slot.status!=='Scheduled')return;saveSlots(slots.map(s=>s.id===id?{...s,status:'Completed'}:s));const record=work.find(w=>w.faculty===slot.faculty);if(record)saveWork(work.map(w=>w.id===record.id?{...w,completed:w.completed+1}:w));setFeedback('Session marked completed. One teaching hour credited to the assigned faculty.');};
+ const assignSubstitute=(id:string,name:string)=>{const original=slots.find(s=>s.id===id);if(!original||!name)return;saveSlots(slots.map(s=>s.id===id?{...s,substitute:name,status:'Completed'}:s));const target=work.find(w=>w.faculty===name);if(target)saveWork(work.map(w=>w.id===target.id?{...w,completed:w.completed+1}:w));setFeedback('Substitute '+name+' credited for this completed session. Original faculty receives no completed-hour credit.');};
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+ const totalAssigned=visibleWork.reduce((n,w)=>n+w.assigned,0);const totalCompleted=visibleWork.reduce((n,w)=>n+w.completed,0);
+ return <section className="module-page">
+ <div className="page-heading"><div><div className="eyebrow">ACADEMIC OPERATIONS · {role.toUpperCase()}</div><h1>{title}</h1><p>{isWorkload?'Allocate and track weekly teaching hours, completed sessions and approved extra hours.':'Build the weekly teaching schedule and identify faculty or classroom clashes before saving.'}</p></div></div>
+ <div className="notice"><span className="notice-dot"/><div><b>Local demo records</b><small>Workload and timetable changes are stored in this browser only. All sessions below are sample data.</small></div></div>
+ {feedback&&<div className="module-feedback" role="status">{feedback}</div>}
+ {isWorkload?<><div className="module-stats"><article className="kpi"><span>Assigned hours</span><strong>{totalAssigned}</strong><small>Weekly allocation</small></article><article className="kpi"><span>Completed hours</span><strong>{totalCompleted}</strong><small>Recorded teaching sessions</small></article><article className="kpi"><span>Standard workload</span><strong>16 hrs</strong><small>Per faculty member / week</small></article></div>
+ <div className="module-columns">{!isMy&&<article className="surface"><div className="panel-heading"><div><h3>Allocate teaching workload</h3><p>Set the weekly assigned and completed hours.</p></div><BookOpen size={18}/></div><form className="module-form one-column" onSubmit={addWork}>
+ <label>Faculty member<select value={workForm.faculty} onChange={e=>{const f=faculty.find(x=>x.name===e.target.value);setWorkForm({...workForm,faculty:e.target.value,department:f?.department||workForm.department})}}>{faculty.map(f=><option key={f.id}>{f.name}</option>)}</select></label>
+ <label>Department<select value={workForm.department} onChange={e=>setWorkForm({...workForm,department:e.target.value})}>{departments.map(d=><option key={d.id}>{d.name}</option>)}</select></label>
+ <label>Assigned hours / week<input type="number" min="0" max="60" value={workForm.assigned} onChange={e=>setWorkForm({...workForm,assigned:e.target.value})}/></label>
+ <label>Completed hours<input type="number" min="0" max="60" value={workForm.completed} onChange={e=>setWorkForm({...workForm,completed:e.target.value})}/></label><button className="primary" type="submit">Save allocation</button></form></article>}
+ <article className="surface"><div className="panel-heading"><div><h3>Workload rules</h3><p>Current calculation policy</p></div><ShieldCheck size={18}/></div><div className="rule-list"><div><b>16 hours</b><span>Standard completed teaching workload per week.</span></div><div><b>Above 16 hours</b><span>Only approved completed extra hours are eligible for payment.</span></div><div><b>Substitute teaching</b><span>Credit goes to the substitute who completed the lecture; the original teacher receives no credit for that session.</span></div></div></article></div>
+ <article className="surface"><div className="module-toolbar"><div><h3>{isMy?'Your teaching allocation':'Faculty workload register'}</h3><p>Completed hours, remaining standard hours and extra-hour approval.</p></div><label className="module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search faculty or department"/></label></div>
+ <div className="table-wrap"><table><thead><tr><th>FACULTY</th><th>DEPARTMENT</th><th>ASSIGNED</th><th>COMPLETED</th><th>STANDARD REMAINING</th><th>APPROVED EXTRA</th><th>ACTION</th></tr></thead><tbody>{visibleWork.map(w=><tr key={w.id}><td><b>{w.faculty}</b><small className="cell-subtitle">{w.id}</small></td><td>{w.department}</td><td><input className="table-number" type="number" min="0" max="60" value={w.assigned} onChange={e=>updateWork(w.id,'assigned',Number(e.target.value))} disabled={isMy}/></td><td><input className="table-number" type="number" min="0" max="80" value={w.completed} onChange={e=>updateWork(w.id,'completed',Number(e.target.value))} disabled={isMy}/></td><td>{Math.max(0,16-w.completed)} hrs</td><td>{w.approvedExtra} hrs</td><td>{!isMy&&<button className="secondary small" onClick={()=>{setExtraTarget(w.id);setExtraHours('1')}}>Approve extra</button>}</td></tr>)}</tbody></table></div>
+ {extraTarget&&<div className="inline-approval"><label>Extra hours to approve<input type="number" min="0.5" step="0.5" value={extraHours} onChange={e=>setExtraHours(e.target.value)}/></label><button className="primary" onClick={()=>approveExtra(extraTarget)}>Confirm approval</button><button className="secondary" onClick={()=>setExtraTarget(null)}>Cancel</button></div>}</article>
+ </>:<>
+ <div className="module-toolbar"><div><h3>{isMyTimetable?'Your weekly classes':'Weekly timetable'}</h3><p>Monday to Saturday · Clash checks run before a new slot is saved.</p></div><label className="module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search day, subject or faculty"/></label></div>
+ {!isMyTimetable&&<article className="surface"><div className="panel-heading"><div><h3>Add timetable slot</h3><p>Choose a faculty member, class, time and room.</p></div><CalendarDays size={18}/></div><form className="module-form timetable-form" onSubmit={addSlot}>
+ <label>Day<select value={slotForm.day} onChange={e=>setSlotForm({...slotForm,day:e.target.value})}>{days.map(d=><option key={d}>{d}</option>)}</select></label>
+ <label>Faculty<select value={slotForm.faculty} onChange={e=>setSlotForm({...slotForm,faculty:e.target.value})}>{faculty.map(f=><option key={f.id}>{f.name}</option>)}</select></label>
+ <label>Start time<input type="time" required value={slotForm.start} onChange={e=>setSlotForm({...slotForm,start:e.target.value})}/></label><label>End time<input type="time" required value={slotForm.end} onChange={e=>setSlotForm({...slotForm,end:e.target.value})}/></label>
+ <label>Subject<input required value={slotForm.subject} onChange={e=>setSlotForm({...slotForm,subject:e.target.value})} placeholder="Subject / paper"/></label><label>Class / division<input required value={slotForm.className} onChange={e=>setSlotForm({...slotForm,className:e.target.value})} placeholder="e.g. SYBSc IT A"/></label><label>Room / lab<input required value={slotForm.room} onChange={e=>setSlotForm({...slotForm,room:e.target.value})} placeholder="Room 204"/></label><div className="form-actions"><button className="primary" type="submit">Check clashes & add slot</button></div></form>
+ {clash&&<div className="clash-alert" role="alert"><b>Timetable clash detected</b><span>{clash}</span></div>}</article>}
+ <article className="surface"><div className="panel-heading"><div><h3>Weekly schedule</h3><p>{visibleSlots.length} timetable entries</p></div><CalendarDays size={18}/></div><div className="table-wrap"><table><thead><tr><th>DAY / TIME</th><th>SUBJECT / CLASS</th><th>FACULTY</th><th>ROOM</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>{visibleSlots.slice().sort((a,b)=>days.indexOf(a.day)-days.indexOf(b.day)||a.start.localeCompare(b.start)).map(s=><tr key={s.id}><td><b>{s.day}</b><small className="cell-subtitle">{s.start}–{s.end}</small></td><td><b>{s.subject}</b><small className="cell-subtitle">{s.className}</small></td><td>{s.substitute?<><span className="status amber">Substitute</span><small className="cell-subtitle">{s.substitute}</small></>:s.faculty}</td><td>{s.room}</td><td><span className={'status '+(s.status==='Completed'?'green':s.status==='Cancelled'?'amber':'blue')}>{s.status}</span></td><td>{!isMyTimetable&&s.status==='Scheduled'&&<div className="table-actions"><button className="secondary small" onClick={()=>markCompleted(s.id)}>Complete</button><select aria-label={'Assign substitute for '+s.subject} defaultValue="" onChange={e=>{if(e.target.value)assignSubstitute(s.id,e.target.value)}}><option value="">Substitute…</option>{faculty.filter(f=>f.name!==s.faculty).map(f=><option key={f.id}>{f.name}</option>)}</select></div>}</td></tr>)}</tbody></table></div></article>
+ </>}
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -268,6 +337,7 @@ export default function App() {
   const config=dashboards[role];
   const nav=workspaces[role];
   const isManagementPage=['Faculty Directory','Department Faculty','Faculty Records','Departments','Academic Structure'].includes(page);
+  const isWorkloadTimetablePage=['Workload Management','Workload Allocation','My Workload','Timetable','My Timetable'].includes(page);
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -332,7 +402,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isManagementPage?<ManagementModule page={page} role={role}/>:<>
+        {isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='IQAC Coordinator'?'Quality Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='IQAC Coordinator'?'Quality assurance snapshot':role==='HR / Office'?'Faculty services snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
