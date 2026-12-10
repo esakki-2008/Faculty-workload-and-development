@@ -1,39 +1,193 @@
-import { useState } from 'react';
-import { Activity, Bell, BookOpen, Building2, CalendarDays, CheckCircle2, ChevronDown, ClipboardList, FileText, LayoutDashboard, LifeBuoy, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import {
+  Activity, Bell, BookOpen, Building2, CalendarDays, CheckCircle2, ChevronDown,
+  ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
+  LifeBuoy, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, Wallet,
+  BriefcaseBusiness, Award, FolderCheck, Clock3, UserCheck, X, ChartNoAxesCombined
+} from 'lucide-react';
 
-type Role = 'Administrator'|'Principal'|'HOD'|'Faculty'|'IQAC Coordinator'|'HR / Office';
-const workspaces:Record<Role,string[]> = {
- Administrator:['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Reports','System Settings'],
- Principal:['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Reports'],
- HOD:['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Department Reports'],
- Faculty:['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','My Documents'],
- 'IQAC Coordinator':['Overview','Accreditation Criteria','Evidence Repository','Faculty Development Records','Quality Reports'],
- 'HR / Office':['Overview','Faculty Records','Service Documents','Leave Administration','Staff Reports']
+type Role = 'Administrator' | 'Principal' | 'HOD' | 'Faculty' | 'IQAC Coordinator' | 'HR / Office';
+type Metric = { label: string; value: string; note: string; icon: typeof Users; trend?: string };
+type RecordRow = { primary: string; secondary: string; values: string[]; status: string; tone: 'green'|'blue'|'amber'|'purple' };
+type DashboardConfig = {
+  eyebrow: string; welcome: string; description: string; metrics: Metric[];
+  leftTitle: string; leftSubtitle: string; bars: {label:string;meta:string;value:number}[];
+  rightTitle: string; rightSubtitle: string; activity: {title:string;meta:string;tag:string;icon:typeof Activity}[];
+  tableTitle: string; tableSubtitle: string; columns: string[]; rows: RecordRow[];
+  actions: {label:string;icon:typeof ClipboardList;target:string}[];
 };
-const icons=[LayoutDashboard,Users,Building2,BookOpen,ClipboardList,CalendarDays,Activity,CheckCircle2,FileText,Settings];
-const metrics=[['Total Faculty','86','+4 this semester',Users],['Departments','08','Across the institution',Building2],['Teaching Hours','1,248','Completed this week',BookOpen],['Pending Approvals','12','Requires attention',ClipboardList]] as const;
-const depts=[['Information Technology','18 faculty · 312 hours',84],['Computer Science','16 faculty · 286 hours',76],['Commerce','14 faculty · 241 hours',68],['Management Studies','12 faculty · 198 hours',59]] as const;
-const faculty=[['Dr. Meera Shah','Information Technology',16,14,'On track'],['Prof. Arjun Patil','Computer Science',16,16,'Completed'],['Ms. Neha Kulkarni','Commerce',16,12,'In progress'],['Mr. Rohan Desai','Management Studies',16,18,'Extra hours']] as const;
-export default function App(){
- const [role,setRole]=useState<Role>('Administrator'); const [page,setPage]=useState('Overview');
- const [dark,setDark]=useState(()=>localStorage.getItem('sia-theme')!=='light'); const [mobile,setMobile]=useState(false); const [query,setQuery]=useState('');
- const nav=workspaces[role];
- const toggle=()=>{const v=!dark;setDark(v);localStorage.setItem('sia-theme',v?'dark':'light')};
- return <div className={'app '+(dark?'dark':'light')}>
-  <aside className={'sidebar '+(mobile?'show':'')}><div className="brand"><div className="brand-mark">S</div><div><b>SIA FACULTY ERP</b><small>COLLEGE MANAGEMENT SUITE</small></div><button className="icon-btn mobile-close" onClick={()=>setMobile(false)}><X size={17}/></button></div>
-   <div className="eyebrow side-label">WORKSPACE</div><div className="role-select"><ShieldCheck size={16}/><select value={role} onChange={e=>{setRole(e.target.value as Role);setPage('Overview')}}>{Object.keys(workspaces).map(x=><option key={x}>{x}</option>)}</select><ChevronDown size={14}/></div>
-   <div className="eyebrow side-label">MAIN MENU</div><nav>{nav.map((item,i)=>{const Icon=icons[i%icons.length];return <button key={item} className={'nav-item '+(page===item?'active':'')} onClick={()=>{setPage(item);setMobile(false)}}><Icon size={17}/><span>{item}</span>{item==='Approvals'&&<em>12</em>}</button>})}</nav>
-   <div className="sidebar-bottom"><div className="help-card"><LifeBuoy size={18}/><b>Need assistance?</b><small>Visit the ERP help centre</small><button onClick={()=>setPage('Help & Support')}>Open help centre</button></div><div className="profile"><div className="avatar">ER</div><div><b>ERP Demo User</b><small>{role}</small></div><Settings size={17}/></div></div>
-  </aside>
-  <section className="main-area"><header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)}><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search this workspace..."/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggle} title="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
-   <main><div className="page-heading"><div><div className="eyebrow">DASHBOARD / {role.toUpperCase()}</div><h1>Welcome back</h1><p>{role==='Administrator'?'Institutional administration overview':role+' workspace'} · Here is your latest summary.</p></div><div className="heading-actions"><button className="secondary" onClick={()=>setPage('Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>setPage(role==='Faculty'?'My Timetable':'Workload Management')}><ClipboardList size={15}/> Quick action</button></div></div>
-    <div className="notice"><span className="notice-dot"/><div><b>Demo workspace</b><small>Illustrative sample data only. No backend connection or real institutional records are active.</small></div></div>
-    <div className="section-title"><div><h2>Institution snapshot</h2><p>Key academic and operational indicators</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
-    <div className="kpi-grid">{metrics.map(([label,value,sub,Icon],i)=><article className="kpi" key={label}><div className="kpi-top"><span>{label}</span><div className="kpi-icon"><Icon size={18}/></div></div><strong>{value}</strong><small>{sub}</small><div className="kpi-line"><span style={{width:[78,100,67,42][i]+'%'}}/></div></article>)}</div>
-    <div className="content-grid"><article className="surface"><div className="panel-heading"><div><h3>Department workload</h3><p>Weekly teaching workload completion</p></div><button className="text-btn" onClick={()=>setPage('Department Performance')}>View details →</button></div>{depts.map(([name,meta,value])=><div className="dept-row" key={name}><div><b>{name}</b><small>{meta}</small></div><strong>{value}%</strong><div className="progress"><span style={{width:value+'%'}}/></div></div>)}</article>
-     <article className="surface"><div className="panel-heading"><div><h3>Recent activity</h3><p>Latest workspace updates</p></div><Activity size={18}/></div>{[['Workload submitted','Information Technology · 10 min ago','Submitted'],['Leave request received','Computer Science · 35 min ago','Pending'],['FDP record updated','Commerce · 1 hour ago','Updated'],['Timetable published','Management Studies · Yesterday','Published']].map(([t,s,tag],i)=><div className="activity-row" key={t}><div className={'activity-icon tone-'+i}><CheckCircle2 size={16}/></div><div><b>{t}</b><small>{s}</small></div><span>{tag}</span></div>)}</article></div>
-    <article className="surface table-panel"><div className="panel-heading"><div><h3>Faculty workload overview</h3><p>Sample faculty teaching load for the current week</p></div><button className="secondary small" onClick={()=>setPage('Faculty Directory')}>Faculty directory</button></div><div className="table-wrap"><table><thead><tr><th>FACULTY MEMBER</th><th>DEPARTMENT</th><th>ASSIGNED</th><th>COMPLETED</th><th>STATUS</th></tr></thead><tbody>{faculty.filter(r=>!query||(r[0]+' '+r[1]).toLowerCase().includes(query.toLowerCase())).map(r=><tr key={r[0]}><td><b>{r[0]}</b></td><td>{r[1]}</td><td>{r[2]} hrs</td><td>{r[3]} hrs</td><td><span className={'status '+(r[4]==='Completed'?'green':r[4]==='Extra hours'?'amber':'blue')}>{r[4]}</span></td></tr>)}</tbody></table></div></article>
-    <footer>© 2026 The S.I.A. College of Higher Education <span>SIA Faculty ERP 2.0 · Frontend preview</span></footer>
-   </main></section>
- </div>
+const workspaces: Record<Role,string[]> = {
+  Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Reports','System Settings'],
+  Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Reports'],
+  HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Department Reports'],
+  Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','My Documents'],
+  'IQAC Coordinator': ['Overview','Accreditation Criteria','Evidence Repository','Faculty Development Records','Quality Reports'],
+  'HR / Office': ['Overview','Faculty Records','Service Documents','Leave Administration','Staff Reports']
+};
+const dashboards: Record<Role,DashboardConfig> = {
+  Administrator: {
+    eyebrow:'INSTITUTIONAL CONTROL CENTRE', welcome:'Institution overview', description:'A consolidated view of academic operations, staffing and pending institutional actions.',
+    metrics:[
+      {label:'Total faculty',value:'86',note:'Across 8 departments',icon:Users,trend:'Faculty strength'},
+      {label:'Departments',value:'08',note:'Academic departments',icon:Building2},
+      {label:'Teaching hours',value:'1,248',note:'Recorded this week',icon:BookOpen,trend:'Weekly total'},
+      {label:'Pending approvals',value:'12',note:'Across all workflows',icon:ClipboardCheck,trend:'Needs review'}
+    ],
+    leftTitle:'Department workload',leftSubtitle:'Weekly teaching hours completion by department',
+    bars:[{label:'Information Technology',meta:'18 faculty · 312 assigned hours',value:84},{label:'Computer Science',meta:'16 faculty · 286 assigned hours',value:76},{label:'Commerce',meta:'14 faculty · 241 assigned hours',value:68},{label:'Management Studies',meta:'12 faculty · 198 assigned hours',value:59}],
+    rightTitle:'Institutional activity',rightSubtitle:'Recent updates across the college',
+    activity:[{title:'Workload submitted',meta:'Information Technology · 10 min ago',tag:'Submitted',icon:ClipboardCheck},{title:'Leave request received',meta:'Computer Science · 35 min ago',tag:'Pending',icon:CalendarDays},{title:'FDP record updated',meta:'Commerce · 1 hour ago',tag:'Updated',icon:Award},{title:'Timetable published',meta:'Management Studies · Yesterday',tag:'Published',icon:BookOpen}],
+    tableTitle:'Faculty workload overview',tableSubtitle:'Sample teaching load for the current week',columns:['Faculty member','Department','Assigned','Completed'],
+    rows:[
+      {primary:'Dr. Meera Shah',secondary:'Faculty ID · SIA-014',values:['Information Technology','16 hrs','14 hrs'],status:'On track',tone:'blue'},
+      {primary:'Prof. Arjun Patil',secondary:'Faculty ID · SIA-022',values:['Computer Science','16 hrs','16 hrs'],status:'Completed',tone:'green'},
+      {primary:'Ms. Neha Kulkarni',secondary:'Faculty ID · SIA-031',values:['Commerce','16 hrs','12 hrs'],status:'In progress',tone:'blue'},
+      {primary:'Mr. Rohan Desai',secondary:'Faculty ID · SIA-046',values:['Management Studies','16 hrs','18 hrs'],status:'Extra hours',tone:'amber'}
+    ],
+    actions:[{label:'Add faculty member',icon:Users,target:'Faculty Directory'},{label:'Review approvals',icon:ClipboardCheck,target:'Approvals'},{label:'Manage academic year',icon:CalendarDays,target:'Academic Structure'}]
+  },
+  Principal: {
+    eyebrow:'PRINCIPAL / MANAGEMENT',welcome:'College performance',description:'Institution-wide academic health, departmental progress and decisions awaiting management review.',
+    metrics:[
+      {label:'Active departments',value:'08',note:'All reporting this term',icon:Building2},
+      {label:'Faculty strength',value:'86',note:'Current faculty records',icon:Users},
+      {label:'Approvals awaiting',value:'05',note:'Principal-level decisions',icon:ClipboardCheck,trend:'Action required'},
+      {label:'FDP participation',value:'72%',note:'Faculty participation rate',icon:GraduationCap}
+    ],
+    leftTitle:'Department performance',leftSubtitle:'Department-wise academic activity snapshot',
+    bars:[{label:'Information Technology',meta:'Workload completion · 84%',value:84},{label:'Computer Science',meta:'Workload completion · 76%',value:76},{label:'Commerce',meta:'Workload completion · 68%',value:68},{label:'Management Studies',meta:'Workload completion · 59%',value:59}],
+    rightTitle:'Management review queue',rightSubtitle:'Items routed for principal review',
+    activity:[{title:'Additional hours approval',meta:'Information Technology · Today',tag:'Review',icon:Clock3},{title:'Faculty development proposal',meta:'Computer Science · Today',tag:'Review',icon:GraduationCap},{title:'Department workload report',meta:'Commerce · Yesterday',tag:'Received',icon:ChartNoAxesCombined},{title:'Leave escalation',meta:'Management Studies · Yesterday',tag:'Review',icon:CalendarDays}],
+    tableTitle:'Department summary',tableSubtitle:'High-level status for management review',columns:['Department','HOD / Coordinator','Faculty','Status'],
+    rows:[
+      {primary:'Information Technology',secondary:'Department',values:['Dr. Meera Shah','18','On track'],status:'On track',tone:'green'},
+      {primary:'Computer Science',secondary:'Department',values:['Prof. Arjun Patil','16','Review due'],status:'Review due',tone:'amber'},
+      {primary:'Commerce',secondary:'Department',values:['Ms. Neha Kulkarni','14','On track'],status:'On track',tone:'green'},
+      {primary:'Management Studies',secondary:'Department',values:['Mr. Rohan Desai','12','Report pending'],status:'Pending',tone:'blue'}
+    ],
+    actions:[{label:'Review approvals',icon:ClipboardCheck,target:'Approvals'},{label:'Department performance',icon:ChartNoAxesCombined,target:'Department Performance'},{label:'Open reports',icon:FileText,target:'Reports'}]
+  },
+  HOD: {
+    eyebrow:'HEAD OF DEPARTMENT',welcome:'Department workspace',description:'Monitor your department faculty, teaching allocation, timetable and requests.',
+    metrics:[
+      {label:'Department faculty',value:'18',note:'Active faculty members',icon:Users},
+      {label:'Assigned hours',value:'312',note:'Department weekly total',icon:BookOpen},
+      {label:'Timetable coverage',value:'94%',note:'Scheduled teaching slots',icon:CalendarDays},
+      {label:'Requests to review',value:'07',note:'Leave and workload items',icon:ClipboardCheck,trend:'Action required'}
+    ],
+    leftTitle:'Faculty workload distribution',leftSubtitle:'Teaching load progress in your department',
+    bars:[{label:'Dr. Meera Shah',meta:'16 assigned · 14 completed hours',value:88},{label:'Prof. Karan Joshi',meta:'16 assigned · 16 completed hours',value:100},{label:'Ms. Priya Nair',meta:'16 assigned · 12 completed hours',value:75},{label:'Mr. Sameer Khan',meta:'16 assigned · 10 completed hours',value:63}],
+    rightTitle:'Department requests',rightSubtitle:'Items requiring HOD attention',
+    activity:[{title:'Leave request · Priya Nair',meta:'Two working days · Today',tag:'Pending',icon:CalendarDays},{title:'Workload adjustment · Sameer Khan',meta:'Submitted 30 min ago',tag:'Review',icon:BookOpen},{title:'Substitute confirmation',meta:'Tomorrow · Period 3',tag:'Pending',icon:UserCheck},{title:'Teaching register submitted',meta:'Karan Joshi · Yesterday',tag:'Received',icon:ClipboardCheck}],
+    tableTitle:'Department faculty',tableSubtitle:'Faculty workload and weekly teaching progress',columns:['Faculty member','Designation','Assigned','Completed'],
+    rows:[
+      {primary:'Dr. Meera Shah',secondary:'SIA-014',values:['Associate Professor','16 hrs','14 hrs'],status:'On track',tone:'blue'},
+      {primary:'Prof. Karan Joshi',secondary:'SIA-018',values:['Assistant Professor','16 hrs','16 hrs'],status:'Completed',tone:'green'},
+      {primary:'Ms. Priya Nair',secondary:'SIA-026',values:['Assistant Professor','16 hrs','12 hrs'],status:'In progress',tone:'blue'},
+      {primary:'Mr. Sameer Khan',secondary:'SIA-033',values:['Assistant Professor','16 hrs','10 hrs'],status:'Needs update',tone:'amber'}
+    ],
+    actions:[{label:'Allocate workload',icon:BookOpen,target:'Workload Allocation'},{label:'Review leave requests',icon:CalendarDays,target:'Leave Requests'},{label:'Open timetable',icon:CalendarDays,target:'Timetable'}]
+  },
+  Faculty: {
+    eyebrow:'FACULTY PERSONAL WORKSPACE',welcome:'Your teaching workspace',description:'Your weekly timetable, assigned teaching hours, attendance and professional development.',
+    metrics:[
+      {label:'Assigned this week',value:'16 hrs',note:'Standard weekly teaching load',icon:BookOpen},
+      {label:'Completed hours',value:'14 hrs',note:'2 hours remaining',icon:CheckCircle2},
+      {label:'Upcoming classes',value:'04',note:'Next teaching day',icon:CalendarDays},
+      {label:'Leave balance',value:'12 days',note:'Illustrative available balance',icon:BriefcaseBusiness}
+    ],
+    leftTitle:'This week at a glance',leftSubtitle:'Teaching hours completed against assigned hours',
+    bars:[{label:'Monday',meta:'IT-301 · 3 teaching hours',value:100},{label:'Tuesday',meta:'IT-302 · 4 teaching hours',value:100},{label:'Wednesday',meta:'IT-303 · 3 teaching hours',value:67},{label:'Thursday',meta:'IT-304 · 4 teaching hours',value:50}],
+    rightTitle:'Your upcoming actions',rightSubtitle:'Personal reminders and updates',
+    activity:[{title:'Submit teaching register',meta:'Due today · 2 entries remaining',tag:'To do',icon:ClipboardCheck},{title:'Class · Database Management',meta:'Tomorrow · 10:00 AM · Room 204',tag:'Upcoming',icon:CalendarDays},{title:'FDP certificate record',meta:'Last updated yesterday',tag:'Updated',icon:Award},{title:'Leave application status',meta:'Submitted 3 Dec · Casual leave',tag:'Pending',icon:FileCheck2}],
+    tableTitle:'Your weekly timetable',tableSubtitle:'Illustrative schedule · Confirm with the official timetable',columns:['Day / time','Subject','Class / room','Session'],
+    rows:[
+      {primary:'Monday · 09:00',secondary:'Period 1',values:['Database Management','SYBSc IT · 204','Completed'],status:'Completed',tone:'green'},
+      {primary:'Tuesday · 11:00',secondary:'Period 3',values:['Web Technologies','FYBSc IT · Lab 2','Completed'],status:'Completed',tone:'green'},
+      {primary:'Wednesday · 10:00',secondary:'Period 2',values:['Software Engineering','TYBSc IT · 106','Scheduled'],status:'Upcoming',tone:'blue'},
+      {primary:'Thursday · 12:00',secondary:'Period 4',values:['Python Programming','SYBSc IT · Lab 1','Scheduled'],status:'Upcoming',tone:'blue'}
+    ],
+    actions:[{label:'View my timetable',icon:CalendarDays,target:'My Timetable'},{label:'Update teaching register',icon:ClipboardCheck,target:'Teaching Register'},{label:'Apply for leave',icon:BriefcaseBusiness,target:'Leave & Attendance'}]
+  },
+  'IQAC Coordinator': {
+    eyebrow:'INTERNAL QUALITY ASSURANCE CELL',welcome:'Quality assurance workspace',description:'Track accreditation criteria, evidence collection, verification and quality documentation.',
+    metrics:[
+      {label:'Criteria tracked',value:'07',note:'Active quality criteria',icon:ClipboardList},
+      {label:'Evidence records',value:'128',note:'Across departments',icon:FolderCheck},
+      {label:'Awaiting verification',value:'18',note:'Submitted evidence items',icon:FileCheck2,trend:'Review queue'},
+      {label:'Verified this term',value:'86%',note:'Evidence verification progress',icon:CheckCircle2}
+    ],
+    leftTitle:'Evidence collection progress',leftSubtitle:'Illustrative completion by quality area',
+    bars:[{label:'Curricular aspects',meta:'Criterion 1 · 24 of 28 records',value:86},{label:'Teaching and learning',meta:'Criterion 2 · 18 of 24 records',value:75},{label:'Research and extension',meta:'Criterion 3 · 21 of 30 records',value:70},{label:'Infrastructure and learning resources',meta:'Criterion 4 · 16 of 22 records',value:73}],
+    rightTitle:'Evidence verification queue',rightSubtitle:'Recently submitted documentation',
+    activity:[{title:'FDP participation evidence',meta:'Information Technology · Today',tag:'Verify',icon:GraduationCap},{title:'Research publication record',meta:'Computer Science · Today',tag:'Verify',icon:FileText},{title:'Student activity report',meta:'Commerce · Yesterday',tag:'Received',icon:FolderCheck},{title:'Infrastructure utilisation data',meta:'Office · Yesterday',tag:'Review',icon:Building2}],
+    tableTitle:'Recent evidence submissions',tableSubtitle:'Illustrative IQAC evidence register',columns:['Evidence item','Department','Criterion','Submitted'],
+    rows:[
+      {primary:'Faculty FDP certificates',secondary:'Evidence ID · IQ-104',values:['Information Technology','2.3','Today'],status:'Pending',tone:'amber'},
+      {primary:'Research publication list',secondary:'Evidence ID · IQ-105',values:['Computer Science','3.1','Today'],status:'Pending',tone:'amber'},
+      {primary:'Extension activity report',secondary:'Evidence ID · IQ-098',values:['Commerce','3.4','Yesterday'],status:'Verified',tone:'green'},
+      {primary:'Library utilisation summary',secondary:'Evidence ID · IQ-092',values:['Library','4.2','Yesterday'],status:'In review',tone:'blue'}
+    ],
+    actions:[{label:'Review evidence',icon:FolderCheck,target:'Evidence Repository'},{label:'Browse criteria',icon:ClipboardList,target:'Accreditation Criteria'},{label:'Quality reports',icon:ChartNoAxesCombined,target:'Quality Reports'}]
+  },
+  'HR / Office': {
+    eyebrow:'HUMAN RESOURCES & COLLEGE OFFICE',welcome:'Faculty services workspace',description:'Manage faculty service information, official documents, leave administration and staff records.',
+    metrics:[
+      {label:'Faculty records',value:'86',note:'Registered staff profiles',icon:Users},
+      {label:'Documents pending',value:'09',note:'Awaiting filing or review',icon:FileText,trend:'Follow up'},
+      {label:'Leave applications',value:'06',note:'Currently under process',icon:CalendarDays},
+      {label:'Records complete',value:'91%',note:'Service profile checklist',icon:FolderCheck}
+    ],
+    leftTitle:'Faculty record completion',leftSubtitle:'Service profile documentation status',
+    bars:[{label:'Personal and contact details',meta:'82 of 86 profiles complete',value:95},{label:'Qualifications and experience',meta:'78 of 86 profiles complete',value:91},{label:'Appointment and service records',meta:'74 of 86 profiles complete',value:86},{label:'Certificates and supporting files',meta:'70 of 86 profiles complete',value:81}],
+    rightTitle:'Office follow-ups',rightSubtitle:'Recent staff administration items',
+    activity:[{title:'Qualification document received',meta:'Information Technology · Today',tag:'File',icon:FileCheck2},{title:'Leave application submitted',meta:'Computer Science · Today',tag:'Process',icon:CalendarDays},{title:'Service record needs update',meta:'Commerce · Yesterday',tag:'Follow up',icon:BriefcaseBusiness},{title:'New faculty profile reviewed',meta:'Management Studies · Yesterday',tag:'Complete',icon:UserCheck}],
+    tableTitle:'Recent faculty service records',tableSubtitle:'Illustrative HR and office follow-up list',columns:['Faculty member','Department','Record item','Last updated'],
+    rows:[
+      {primary:'Dr. Meera Shah',secondary:'Employee ID · SIA-014',values:['Information Technology','Qualification file','Today'],status:'Complete',tone:'green'},
+      {primary:'Prof. Arjun Patil',secondary:'Employee ID · SIA-022',values:['Computer Science','Service history','Yesterday'],status:'Review',tone:'blue'},
+      {primary:'Ms. Neha Kulkarni',secondary:'Employee ID · SIA-031',values:['Commerce','Leave application','Today'],status:'Pending',tone:'amber'},
+      {primary:'Mr. Rohan Desai',secondary:'Employee ID · SIA-046',values:['Management Studies','Certificate upload','Yesterday'],status:'Pending',tone:'amber'}
+    ],
+    actions:[{label:'Open faculty records',icon:Users,target:'Faculty Records'},{label:'Process leave',icon:CalendarDays,target:'Leave Administration'},{label:'Review documents',icon:FolderCheck,target:'Service Documents'}]
+  }
+};
+const allIcons=[LayoutDashboard,Users,Building2,BookOpen,ClipboardList,CalendarDays,Activity,CheckCircle2,FileText,Settings];
+export default function App() {
+  const [role,setRole]=useState<Role>('Administrator');
+  const [page,setPage]=useState('Overview');
+  const [dark,setDark]=useState(()=>localStorage.getItem('sia-theme')!=='light');
+  const [mobile,setMobile]=useState(false);
+  const [query,setQuery]=useState('');
+  const config=dashboards[role];
+  const nav=workspaces[role];
+  const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
+  const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
+  const go=(target:string)=>{setPage(target);setMobile(false)};
+  return <div className={'app '+(dark?'dark':'light')}>
+    <aside className={'sidebar '+(mobile?'show':'')}>
+      <div className="brand"><div className="brand-mark">S</div><div><b>SIA FACULTY ERP</b><small>COLLEGE MANAGEMENT SUITE</small></div><button className="icon-btn mobile-close" onClick={()=>setMobile(false)} aria-label="Close menu"><X size={17}/></button></div>
+      <div className="eyebrow side-label">WORKSPACE</div>
+      <div className="role-select"><ShieldCheck size={16}/><select aria-label="Select role" value={role} onChange={e=>{setRole(e.target.value as Role);setPage('Overview');setQuery('')}}>{Object.keys(workspaces).map(x=><option key={x}>{x}</option>)}</select><ChevronDown size={14}/></div>
+      <div className="eyebrow side-label">MAIN MENU</div>
+      <nav>{nav.map((item,i)=>{const Icon=allIcons[i%allIcons.length];return <button key={item} className={'nav-item '+(page===item?'active':'')} onClick={()=>go(item)}><Icon size={17}/><span>{item}</span>{item==='Approvals'&&<em>{role==='Administrator'?'12':'05'}</em>}</button>})}</nav>
+      <div className="sidebar-bottom"><div className="help-card"><LifeBuoy size={18}/><b>Need assistance?</b><small>Visit the ERP help centre</small><button onClick={()=>go('Help & Support')}>Open help centre</button></div><div className="profile"><div className="avatar">ER</div><div><b>ERP Demo User</b><small>{role}</small></div><Settings size={17}/></div></div>
+    </aside>
+    <section className="main-area">
+      <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
+      <main>
+        <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='IQAC Coordinator'?'Quality Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
+        <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
+        <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='IQAC Coordinator'?'Quality assurance snapshot':role==='HR / Office'?'Faculty services snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
+        <div className="kpi-grid">{config.metrics.map((metric,i)=>{const Icon=metric.icon;return <article className="kpi" key={metric.label}><div className="kpi-top"><span>{metric.label}</span><div className="kpi-icon"><Icon size={18}/></div></div><strong>{metric.value}</strong><small>{metric.note}</small><div className="kpi-line"><span style={{width:[78,100,67,42][i]+'%'}}/></div></article>})}</div>
+        <div className="quick-actions">{config.actions.map(action=>{const Icon=action.icon;return <button className="quick-action" key={action.label} onClick={()=>go(action.target)}><span><Icon size={17}/></span><b>{action.label}</b><span className="quick-arrow">→</span></button>})}</div>
+        <div className="content-grid">
+          <article className="surface"><div className="panel-heading"><div><h3>{config.leftTitle}</h3><p>{config.leftSubtitle}</p></div><ChartNoAxesCombined size={18}/></div>{config.bars.map(item=><div className="dept-row" key={item.label}><div><b>{item.label}</b><small>{item.meta}</small></div><strong>{item.value}%</strong><div className="progress"><span style={{width:item.value+'%'}}/></div></div>)}</article>
+          <article className="surface"><div className="panel-heading"><div><h3>{config.rightTitle}</h3><p>{config.rightSubtitle}</p></div><Activity size={18}/></div>{config.activity.map((item,i)=>{const Icon=item.icon;return <div className="activity-row" key={item.title}><div className={'activity-icon tone-'+(i%4)}><Icon size={16}/></div><div><b>{item.title}</b><small>{item.meta}</small></div><span>{item.tag}</span></div>})}</article>
+        </div>
+        <article className="surface table-panel"><div className="panel-heading"><div><h3>{config.tableTitle}</h3><p>{config.tableSubtitle}</p></div><button className="secondary small" onClick={()=>go(nav[1]||'Overview')}>Open module</button></div><div className="table-wrap"><table><thead><tr><th>{config.columns[0].toUpperCase()}</th>{config.columns.slice(1).map(c=><th key={c}>{c.toUpperCase()}</th>)}<th>STATUS</th></tr></thead><tbody>{filteredRows.map(row=><tr key={row.primary}><td><b>{row.primary}</b><small className="cell-subtitle">{row.secondary}</small></td>{row.values.map((value,i)=><td key={i}>{value}</td>)}<td><span className={'status '+row.tone}>{row.status}</span></td></tr>)}{filteredRows.length===0&&<tr><td colSpan={config.columns.length+1} className="empty-state">No matching records found.</td></tr>}</tbody></table></div></article>
+        <footer>© 2026 The S.I.A. College of Higher Education <span>SIA Faculty ERP 2.0 · Frontend preview</span></footer>
+      </main>
+    </section>
+  </div>;
 }
