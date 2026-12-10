@@ -1,6 +1,6 @@
 # SIA Faculty ERP 2.0
 
-A local-first college ERP for faculty administration, academic operations, workload management, IQAC/NAAC evidence and institutional reporting. An optional role-aware ERP assistant chatbot will answer questions and retrieve authorized records; it will not perform autonomous approvals or operational changes.
+A local-first college ERP for faculty administration, academic operations, workload management, accreditation evidence and institutional reporting. The five roles are Administrator, Principal, Chairman, HOD and Faculty. An optional role-aware ERP assistant chatbot will answer questions and retrieve authorized records; it will not perform autonomous approvals or operational changes.
 
 ## Current status
 
