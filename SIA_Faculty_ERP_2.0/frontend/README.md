@@ -21,3 +21,8 @@ The Reports workspace provides role-scoped summaries for faculty, workload, leav
 ## ERP Assistant (Batch 7)
 
 The ERP Assistant is a frontend-only, read-only demo. It answers supported questions about workload, timetable, leave, attendance, faculty development, research and accreditation evidence from local browser records. Its current scope is institution-wide for Administrator, Principal and Chairman, Information Technology department-only for HOD, and the demo faculty profile for Faculty. It uses simple topic matching, not an external language model. It cannot approve, edit, delete, assign or submit records. Real identity resolution, server-side permission enforcement and language-model integration are deferred to the backend phase.
+
+
+## QA and security handover (Batch 8)
+
+See [QA & Acceptance Checklist](../docs/QA_ACCEPTANCE_CHECKLIST.md) for the role-by-role manual test plan and [Frontend Security Review](../docs/FRONTEND_SECURITY_REVIEW.md) for the current demo's security limitations. The frontend is not production-authenticated: login and role scope are client-side demo behavior. Do not use real institutional or personal data.
