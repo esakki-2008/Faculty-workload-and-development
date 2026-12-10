@@ -22,7 +22,7 @@ Complete College ERP focused on faculty and academic administration. No AI autom
 6. Accreditation and quality assurance: criteria, evidence, verification status and report exports.
 7. Institutional analytics and reports: transparent role-scoped summaries, department/faculty filters, academic-year and semester reporting context, seven Excel-compatible CSV exports, bulk CSV export and browser-printable reports. Current frontend demo data is localStorage-backed; academic-year and semester are contextual until those fields are added to the data model.
 8. ERP assistant chatbot: frontend demo delivered with role-scoped read-only retrieval over local workload, timetable, leave, attendance, development, research and accreditation records. Current responses use simple topic matching; secure server-side permission checks, record citations and real language-model integration remain for the backend phase.
-9. QA and handover: automated tests, role-by-role acceptance testing, backup/restore, documentation and GitHub synchronization. No deployment until explicitly requested.
+9. QA and handover: Batch 8 source-level frontend security review and manual role-by-role acceptance checklist documented in `docs/FRONTEND_SECURITY_REVIEW.md` and `docs/QA_ACCEPTANCE_CHECKLIST.md`. The frontend currently has no automated test runner; manual acceptance remains pending. Backup/restore and production security are deferred to the backend phase. No deployment until explicitly requested.
 
 ## Initial domain entities
 
