@@ -13,4 +13,4 @@ npm run dev
 npm run build
 ```
 
-Dark mode is the default. Theme selection is saved in localStorage. The role selector previews six planned workspaces; server-side permissions are not active in this frontend-only phase.
+Dark mode is the default. Theme selection is saved in localStorage. The role selector previews exactly five workspaces: Administrator, Principal, Chairman, HOD and Faculty. Server-side permissions are not active in this frontend-only phase.
