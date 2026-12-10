@@ -354,7 +354,7 @@ function LeaveAttendanceModule({page,role}:{page:string;role:Role}) {
 
 type DevelopmentRecord={id:string;faculty:string;department:string;category:'FDP'|'Workshop'|'Conference'|'Training';title:string;organiser:string;startDate:string;endDate:string;hours:number;status:'Draft'|'Submitted'|'Verified'|'Rejected';certificateName:string;certificateData?:string};
 type ResearchRecord={id:string;faculty:string;department:string;kind:'Journal'|'Conference paper'|'Book'|'Chapter'|'Patent'|'Project';title:string;venue:string;year:string;doi:string;status:'Submitted'|'Verified'|'Rejected'};
-type IQACEvidence={id:string;faculty:string;department:string;criterion:string;title:string;description:string;fileName:string;fileData?:string;submitted:string;status:'Pending'|'Verified'|'Rejected';verifiedBy?:string};
+type AccreditationEvidence={id:string;faculty:string;department:string;criterion:string;title:string;description:string;fileName:string;fileData?:string;submitted:string;status:'Pending'|'Verified'|'Rejected';verifiedBy?:string};
 const initialDevelopment:DevelopmentRecord[]=[
  {id:'FD-101',faculty:'Dr. Meera Shah',department:'Information Technology',category:'FDP',title:'Outcome Based Education',organiser:'University of Mumbai',startDate:'2026-08-12',endDate:'2026-08-14',hours:18,status:'Verified',certificateName:'OBE-certificate.pdf'},
  {id:'FD-102',faculty:'Prof. Karan Joshi',department:'Information Technology',category:'Workshop',title:'Modern Web Application Development',organiser:'SIA College',startDate:'2026-10-05',endDate:'2026-10-05',hours:6,status:'Submitted',certificateName:'Web-workshop.pdf'}
@@ -364,7 +364,7 @@ const initialResearch:ResearchRecord[]=[
 ];
 const initialEvidence:IQACEvidence[]=[
  {id:'IQ-201',faculty:'Dr. Meera Shah',department:'Information Technology',criterion:'2.3 Teaching-Learning Process',title:'Faculty FDP participation evidence',description:'Faculty development participation records for the current academic year.',fileName:'FDP-register.pdf',submitted:'2026-12-08',status:'Pending'},
- {id:'IQ-202',faculty:'Prof. Karan Joshi',department:'Information Technology',criterion:'3.2 Innovation and Research',title:'Research publication list',description:'Department publication summary and supporting details.',fileName:'Publication-list.pdf',submitted:'2026-12-09',status:'Verified',verifiedBy:'IQAC Coordinator'}
+ {id:'IQ-202',faculty:'Prof. Karan Joshi',department:'Information Technology',criterion:'3.2 Innovation and Research',title:'Research publication list',description:'Department publication summary and supporting details.',fileName:'Publication-list.pdf',submitted:'2026-12-09',status:'Verified',verifiedBy:'Principal'}
 ];
 function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
  const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
@@ -424,7 +424,7 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
    <label>DOI / URL reference<input value={researchForm.doi} onChange={e=>setResearchForm({...researchForm,doi:e.target.value})}/></label>
    <button className="primary" type="submit">Save research record</button>
   </form></article></div>}
-  {isIqac&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>Submit accreditation evidence</h3><p>Upload a supporting document for the relevant quality criterion.</p></div><FolderCheck size={18}/></div><form className="module-form" onSubmit={addEvidence}>
+  {canSubmitEvidence&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>Submit accreditation evidence</h3><p>Upload a supporting document for the relevant quality criterion.</p></div><FolderCheck size={18}/></div><form className="module-form" onSubmit={addEvidence}>
    <label>Faculty / evidence owner<select value={evidenceForm.faculty} onChange={e=>setEvidenceForm({...evidenceForm,faculty:e.target.value})}>{faculty.map(f=><option key={f.id}>{f.name}</option>)}</select></label>
    <label>Accreditation criterion<select value={evidenceForm.criterion} onChange={e=>setEvidenceForm({...evidenceForm,criterion:e.target.value})}>{criteria.map(x=><option key={x}>{x}</option>)}</select></label>
    <label>Evidence title<input required value={evidenceForm.title} onChange={e=>setEvidenceForm({...evidenceForm,title:e.target.value})}/></label>
