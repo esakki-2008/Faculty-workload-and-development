@@ -58,3 +58,23 @@
 .auth-mobile-brand{display:none}
 @media(max-width:900px){.auth-app{grid-template-columns:1fr}.auth-showcase{display:none}.auth-panel{padding:22px 20px}.auth-card{max-width:440px}.auth-mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;color:var(--text);font:800 11px Manrope;letter-spacing:.08em}.auth-panel-top{justify-content:space-between}.auth-panel-footer{max-width:440px;width:100%;margin:0 auto}}
 @media(max-width:480px){.auth-panel{padding:17px 18px}.auth-card{margin:18px auto}.auth-card h2{font-size:26px}.auth-panel-footer{font-size:7px}}
+
+
+/* Refined role identity and sidebar spacing */
+.sidebar{overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#ffffff24 transparent}
+.workspace-identity{display:flex;align-items:center;gap:12px;margin:19px 3px 5px;padding:12px 12px;border:1px solid #ffffff1c;border-radius:11px;background:linear-gradient(110deg,#ffffff12,#ffffff06);color:#a9dcd8}
+.workspace-identity>svg{width:32px;height:32px;padding:8px;flex:none;border-radius:9px;background:#42c2bc20;color:#80d9d1}
+.workspace-identity>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.workspace-identity small{font-size:8px;line-height:1.2;letter-spacing:.14em;font-weight:800;color:#8eabba}
+.workspace-identity b{font:700 12px Manrope;color:#f0f7fb;line-height:1.25;overflow-wrap:anywhere}
+.sidebar .side-label{margin:19px 9px 10px}
+.sidebar nav{gap:5px}
+.sidebar .nav-item{min-height:40px;padding:10px 12px;font-size:11px}
+.sidebar .brand{padding-bottom:20px}
+.signout-btn{height:30px;width:30px;flex:none;border:1px solid #ffffff20;border-radius:8px;background:#ffffff0b;color:#a9c5d4;display:grid;place-items:center;cursor:pointer}
+.signout-btn:hover{background:#ffffff18;color:#fff}
+@media(max-width:760px){
+  .sidebar{width:min(300px,88vw);padding:18px 15px}
+  .workspace-identity{margin-top:16px}
+  .sidebar .side-label{margin-top:17px}
+}
