@@ -4,7 +4,7 @@ import {
   ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
   LifeBuoy, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, Wallet,
   BriefcaseBusiness, Award, FolderCheck, Clock3, UserCheck, X, ChartNoAxesCombined,
-  Eye, EyeOff, Mail, LockKeyhole, ArrowRight
+  Eye, EyeOff, Mail, LockKeyhole, ArrowRight, MessageCircle, Send, Bot
 } from 'lucide-react';
 
 type Role = 'Administrator' | 'Principal' | 'Chairman' | 'HOD' | 'Faculty';
@@ -18,11 +18,11 @@ type DashboardConfig = {
   actions: {label:string;icon:typeof ClipboardList;target:string}[];
 };
 const workspaces: Record<Role,string[]> = {
-  Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents','Reports','System Settings'],
-  Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Accreditation Criteria','Evidence Repository','Quality Reports','Reports'],
-  Chairman: ['Overview','Institutional Overview','Department Performance','Reports'],
-  HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Faculty Development','Accreditation Criteria','Evidence Repository','Department Reports'],
-  Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','Accreditation Criteria','Evidence Repository','My Documents','My Reports'],
+  Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents','Reports','System Settings','ERP Assistant'],
+  Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Accreditation Criteria','Evidence Repository','Quality Reports','Reports','ERP Assistant'],
+  Chairman: ['Overview','Institutional Overview','Department Performance','Reports','ERP Assistant'],
+  HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Faculty Development','Accreditation Criteria','Evidence Repository','Department Reports','ERP Assistant'],
+  Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','Accreditation Criteria','Evidence Repository','My Documents','My Reports','ERP Assistant'],
 };
 const dashboards: Record<Role,DashboardConfig> = {
   Administrator: {
@@ -537,6 +537,61 @@ function ReportsModule({role}:{role:Role}) {
  </section>;
 }
 
+
+type AssistantMessage={from:'assistant'|'user';text:string};
+function ERPassistantModule({role}:{role:Role}) {
+ const [question,setQuestion]=useState('');
+ const [messages,setMessages]=useState<AssistantMessage[]>([{from:'assistant',text:'Hello! I am the SIA ERP Assistant. Ask about workload, timetable, leave, attendance, faculty development, research or accreditation evidence. I am read-only and cannot change or approve anything.'}]);
+ const ownName='Dr. Meera Shah'; const ownDepartment='Information Technology';
+ const [work]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
+ const [slots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
+ const [leaves]=useState<LeaveRecord[]>(()=>readDemo('sia-leave-records',initialLeaves));
+ const [attendance]=useState<AttendanceRecord[]>(()=>readDemo('sia-attendance-records',initialAttendance));
+ const [development]=useState<DevelopmentRecord[]>(()=>readDemo('sia-development-records',initialDevelopment));
+ const [research]=useState<ResearchRecord[]>(()=>readDemo('sia-research-records',initialResearch));
+ const [evidence]=useState<AccreditationEvidence[]>(()=>readDemo('sia-iqac-evidence',initialEvidence));
+ const scoped=(name:string,dept:string)=>role==='Faculty'?name===ownName:role==='HOD'?dept===ownDepartment:true;
+ const w=work.filter(x=>scoped(x.faculty,x.department));
+ const t=slots.filter(x=>scoped(x.faculty,initialFaculty.find(f=>f.name===x.faculty)?.department||''));
+ const l=leaves.filter(x=>scoped(x.faculty,x.department));
+ const a=attendance.filter(x=>scoped(x.faculty,x.department));
+ const d=development.filter(x=>scoped(x.faculty,x.department));
+ const r=research.filter(x=>scoped(x.faculty,x.department));
+ const e=evidence.filter(x=>scoped(x.faculty,x.department));
+ const sum=(values:number[])=>values.reduce((n,x)=>n+x,0);
+ const answer=(raw:string)=>{
+  const q=raw.toLowerCase();
+  const prefix=role==='Faculty'?'Your personal':role==='HOD'?'Your Information Technology department':'Institution-wide';
+  if(/workload|teaching hour|assigned hour|completed hour|extra hour/.test(q)) return prefix+' workload: '+sum(w.map(x=>x.assigned))+' assigned hours, '+sum(w.map(x=>x.completed))+' completed hours and '+sum(w.map(x=>x.approvedExtra))+' approved extra hours across '+w.length+' workload records. '+(w.map(x=>x.faculty+': '+x.completed+'/'+x.assigned+' hours').join('; ')||'No matching records.');
+  if(/timetable|class|schedule|period/.test(q)){const upcoming=t.filter(x=>x.status==='Scheduled');return prefix+' timetable contains '+t.length+' sessions: '+upcoming.length+' marked Scheduled and '+t.filter(x=>x.status==='Completed').length+' marked Completed. '+(upcoming.slice(0,6).map(x=>x.day+' '+x.start+'-'+x.end+': '+x.subject+', '+x.className+', '+x.room+' ('+x.faculty+')').join('; ')||'No scheduled sessions in this scope.');}
+  if(/leave|vacation|absence|pending request/.test(q)) return prefix+' leave register: '+l.length+' requests total; '+l.filter(x=>x.status==='Pending').length+' pending, '+l.filter(x=>x.status==='Approved').length+' approved and '+l.filter(x=>x.status==='Rejected').length+' rejected. '+(l.map(x=>x.faculty+': '+x.type+', '+x.from+' to '+x.to+', '+x.status).join('; ')||'No leave records.');
+  if(/attendance|present|absent|late/.test(q)) return prefix+' attendance register has '+a.length+' entries: '+a.filter(x=>x.status==='Present').length+' Present, '+a.filter(x=>x.status==='Absent').length+' Absent, '+a.filter(x=>x.status==='On Leave').length+' On Leave and '+a.filter(x=>x.status==='Late').length+' Late.';
+  if(/development|fdp|workshop|conference|training/.test(q)) return prefix+' faculty development portfolio contains '+d.length+' activities: '+d.filter(x=>x.status==='Verified').length+' Verified, '+d.filter(x=>x.status==='Submitted').length+' Submitted and '+d.filter(x=>x.status==='Draft').length+' Draft. '+(d.map(x=>x.faculty+': '+x.title+' ('+x.category+', '+x.status+')').join('; ')||'No development records.');
+  if(/research|publication|paper|patent/.test(q)) return prefix+' research register contains '+r.length+' records. '+(r.map(x=>x.faculty+': '+x.title+' ('+x.kind+', '+x.year+', '+x.status+')').join('; ')||'No research records.');
+  if(/evidence|accreditation|criterion|naac/.test(q)) return prefix+' accreditation evidence register contains '+e.length+' records: '+e.filter(x=>x.status==='Verified').length+' Verified, '+e.filter(x=>x.status==='Pending').length+' Pending and '+e.filter(x=>x.status==='Rejected').length+' Rejected. '+(e.map(x=>x.title+' ('+x.criterion+', '+x.status+')').join('; ')||'No evidence records.');
+  if(/help|what can you|capabilit/.test(q)) return 'Ask about workload, timetable, leave request status, attendance, faculty development, research publications or accreditation evidence. I only retrieve records visible to your role. I cannot approve, edit, delete, assign or submit anything.';
+  return 'I could not match that question to a supported ERP dataset. Try workload, timetable, leave, attendance, faculty development, research or accreditation evidence. I only answer from local demo records available in your role scope.';
+ };
+ const send=(ev:FormEvent<HTMLFormElement>)=>{ev.preventDefault();const q=question.trim();if(!q)return;setMessages(prev=>[...prev,{from:'user',text:q},{from:'assistant',text:answer(q)}]);setQuestion('');};
+ const suggestions=['Show workload summary','Any pending leave requests?','Summarise my timetable','Show accreditation evidence'];
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">READ-ONLY KNOWLEDGE ASSISTANT · {role.toUpperCase()}</div><h1>ERP Assistant</h1><p>Ask questions about ERP records available in your current role workspace.</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Read-only · Role-scoped · Demo data</b><small>{role==='Faculty'?'You can only retrieve your own demo records.':role==='HOD'?'You can only retrieve Information Technology department demo records.':'You can retrieve institution-wide demo records.'} This preview uses browser-local records. It does not call an external AI service or change data.</small></div></div>
+  <article className="surface" style={{maxWidth:900,margin:'0 auto'}}>
+   <div className="panel-heading"><div><h3><Bot size={18} style={{verticalAlign:'middle',marginRight:8}}/>SIA ERP Assistant</h3><p>Grounded answers from supported local ERP registers</p></div><span className="status green">Read only</span></div>
+   <div style={{display:'flex',flexDirection:'column',gap:12,minHeight:300,maxHeight:460,overflowY:'auto',padding:'16px 4px'}} aria-live="polite">
+    {messages.map((m,i)=><div key={i} style={{alignSelf:m.from==='user'?'flex-end':'flex-start',maxWidth:'88%',background:m.from==='user'?'var(--accent-soft)':'var(--surface-2)',border:'1px solid var(--border)',borderRadius:14,padding:'12px 14px',whiteSpace:'pre-wrap',lineHeight:1.55}}><small style={{display:'block',fontWeight:700,marginBottom:5,color:'var(--text-muted)'}}>{m.from==='user'?'You':'SIA Assistant'}</small>{m.text}</div>)}
+   </div>
+   <div style={{display:'flex',flexWrap:'wrap',gap:8,padding:'12px 0'}}>{suggestions.map(x=><button type="button" className="secondary small" key={x} onClick={()=>setQuestion(x)}>{x}</button>)}</div>
+   <form onSubmit={send} style={{display:'flex',gap:10,alignItems:'center',borderTop:'1px solid var(--border)',paddingTop:14}}>
+    <input aria-label="Ask the ERP Assistant" value={question} onChange={ev=>setQuestion(ev.target.value)} placeholder="Ask about workload, leave, timetable..." style={{flex:1,minWidth:0}}/>
+    <button className="primary" type="submit" disabled={!question.trim()}><Send size={15}/> Ask</button>
+   </form>
+   <p style={{fontSize:12,color:'var(--text-muted)',marginTop:12}}>Demo limitation: answers use simple topic matching over local sample records. Secure server-side permissions and real language-model integration are reserved for the backend phase.</p>
+  </article>
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -564,6 +619,7 @@ export default function App() {
    const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const isDevelopmentPage=['Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents'].includes(page);
   const isReportsPage=['Reports','Department Reports','My Reports'].includes(page);
+  const isAssistantPage=page==='ERP Assistant';
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -628,7 +684,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
