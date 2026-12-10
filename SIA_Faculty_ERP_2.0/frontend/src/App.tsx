@@ -3,7 +3,8 @@ import {
   Activity, Bell, BookOpen, Building2, CalendarDays, CheckCircle2, ChevronDown,
   ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
   LifeBuoy, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, Wallet,
-  BriefcaseBusiness, Award, FolderCheck, Clock3, UserCheck, X, ChartNoAxesCombined
+  BriefcaseBusiness, Award, FolderCheck, Clock3, UserCheck, X, ChartNoAxesCombined,
+  Eye, EyeOff, Mail, LockKeyhole, ArrowRight
 } from 'lucide-react';
 
 type Role = 'Administrator' | 'Principal' | 'HOD' | 'Faculty' | 'IQAC Coordinator' | 'HR / Office';
@@ -159,11 +160,65 @@ export default function App() {
   const [dark,setDark]=useState(()=>localStorage.getItem('sia-theme')!=='light');
   const [mobile,setMobile]=useState(false);
   const [query,setQuery]=useState('');
+  const [authenticated,setAuthenticated]=useState(false);
+  const [loginEmail,setLoginEmail]=useState('');
+  const [loginPassword,setLoginPassword]=useState('');
+  const [showPassword,setShowPassword]=useState(false);
+  const [loginMessage,setLoginMessage]=useState('');
+  const [rememberDevice,setRememberDevice]=useState(true);
   const config=dashboards[role];
   const nav=workspaces[role];
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
+  const handleDemoLogin=(event:React.FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    if(!loginEmail.trim()||!loginPassword.trim()){setLoginMessage('Enter an email address and password to continue.');return;}
+    setLoginMessage('');
+    setAuthenticated(true);
+    setPage('Overview');
+    if(rememberDevice)localStorage.setItem('sia-demo-role',role);
+  };
+  if(!authenticated) return <div className={'app auth-app '+(dark?'dark':'light')}>
+    <section className="auth-showcase">
+      <div className="auth-brand"><div className="brand-mark">S</div><div><b>SIA FACULTY ERP</b><small>COLLEGE MANAGEMENT SUITE</small></div></div>
+      <div className="auth-hero-content">
+        <span className="auth-kicker"><span/> INSTITUTIONAL WORKSPACE</span>
+        <h1>One campus.<br/><em>One connected</em><br/>experience.</h1>
+        <p>A unified workspace for faculty operations, academic planning and institutional quality at The S.I.A. College of Higher Education.</p>
+        <div className="auth-feature-list">
+          <div><Users size={17}/><span><b>Faculty & departments</b><small>Keep institutional information organised</small></span></div>
+          <div><CalendarDays size={17}/><span><b>Academic operations</b><small>Workload, timetable and leave workflows</small></span></div>
+          <div><ShieldCheck size={17}/><span><b>Role-based workspaces</b><small>Purpose-built views for college teams</small></span></div>
+        </div>
+      </div>
+      <div className="auth-footer"><span>THE S.I.A. COLLEGE OF HIGHER EDUCATION</span><span>ERP 2.0 · DEMO PREVIEW</span></div>
+      <div className="auth-orb auth-orb-one"/><div className="auth-orb auth-orb-two"/>
+    </section>
+    <section className="auth-panel">
+      <div className="auth-panel-top"><span>Welcome to your workspace</span><button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button></div>
+      <div className="auth-card">
+        <div className="auth-mobile-brand"><div className="brand-mark">S</div><b>SIA FACULTY ERP</b></div>
+        <div className="auth-card-icon"><LockKeyhole size={21}/></div>
+        <div className="eyebrow">SECURE WORKSPACE ACCESS</div>
+        <h2>Sign in to ERP</h2>
+        <p className="auth-subtitle">Enter your details and choose your workspace to continue.</p>
+        <form onSubmit={handleDemoLogin}>
+          <label className="auth-label" htmlFor="login-email">Email address</label>
+          <div className="auth-input-wrap"><Mail size={17}/><input id="login-email" type="email" autoComplete="username" placeholder="name@thesiacollege.com" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} required/></div>
+          <label className="auth-label" htmlFor="login-password">Password</label>
+          <div className="auth-input-wrap"><LockKeyhole size={17}/><input id="login-password" type={showPassword?'text':'password'} autoComplete="current-password" placeholder="Enter your password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
+          <div className="auth-options"><label className="remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember this device</label><button type="button" onClick={()=>setLoginMessage('Password recovery will be enabled after secure backend authentication is connected.')}>Forgot password?</button></div>
+          <label className="auth-label" htmlFor="login-role">Choose your workspace</label>
+          <div className="auth-input-wrap auth-select-wrap"><ShieldCheck size={17}/><select id="login-role" value={role} onChange={e=>setRole(e.target.value as Role)}>{Object.keys(workspaces).map(x=><option key={x}>{x}</option>)}</select><ChevronDown size={16}/></div>
+          {loginMessage&&<div className="auth-message" role="status">{loginMessage}</div>}
+          <button className="auth-submit" type="submit">Continue to workspace <ArrowRight size={17}/></button>
+        </form>
+        <div className="auth-demo-note"><ShieldCheck size={15}/><span><b>Demo sign-in</b> — this preview accepts any non-empty email and password. Real account verification will be connected with the backend later.</span></div>
+      </div>
+      <div className="auth-panel-footer">© 2026 The S.I.A. College of Higher Education <span>Privacy · Help & support</span></div>
+    </section>
+  </div>;
   return <div className={'app '+(dark?'dark':'light')}>
     <aside className={'sidebar '+(mobile?'show':'')}>
       <div className="brand"><div className="brand-mark">S</div><div><b>SIA FACULTY ERP</b><small>COLLEGE MANAGEMENT SUITE</small></div><button className="icon-btn mobile-close" onClick={()=>setMobile(false)} aria-label="Close menu"><X size={17}/></button></div>
