@@ -146,3 +146,10 @@
 .attendance-form{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:760px){.toolbar-filters{width:100%;flex-direction:column;align-items:stretch}.toolbar-filters>select,.toolbar-filters .module-search{width:100%}.attendance-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.attendance-form{grid-template-columns:1fr}.module-form .span-two{grid-column:auto}}
+
+
+/* Batch 5: faculty development, research and IQAC evidence */
+.module-form input[type="file"]{height:auto;min-height:38px;padding:8px;font-size:9px}
+.module-form input[type="file"]::file-selector-button{border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);padding:5px 8px;margin-right:8px;font:600 9px 'DM Sans';cursor:pointer}
+.module-form input[type="number"]{font-variant-numeric:tabular-nums}
+@media(max-width:760px){.module-form input[type="file"]{width:100%;min-width:0}}
