@@ -242,6 +242,7 @@ function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
  const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
  const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
  const [departments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
+ const ownDepartment='Information Technology';
  const [workForm,setWorkForm]=useState({faculty:'Dr. Meera Shah',department:'Information Technology',assigned:'16',completed:'0'});
  const [slotForm,setSlotForm]=useState({day:'Monday',start:'09:00',end:'10:00',faculty:'Dr. Meera Shah',subject:'',className:'FYBSc IT',room:'Room 204'});
  const [search,setSearch]=useState('');const [feedback,setFeedback]=useState('');const [clash,setClash]=useState('');
