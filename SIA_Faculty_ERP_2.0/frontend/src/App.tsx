@@ -425,7 +425,7 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
    <button className="primary" type="submit">Save research record</button>
   </form></article></div>
   {canSubmitEvidence&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>Submit accreditation evidence</h3><p>Upload a supporting document for the relevant quality criterion.</p></div><FolderCheck size={18}/></div><form className="module-form" onSubmit={addEvidence}>
-   <label>Faculty / evidence owner<select value={evidenceForm.faculty} onChange={e=>setEvidenceForm({...evidenceForm,faculty:e.target.value})}>{faculty.map(f=><option key={f.id}>{f.name}</option>)}</select></label>
+   <label>Faculty / evidence owner<select value={evidenceForm.faculty} onChange={e=>setEvidenceForm({...evidenceForm,faculty:e.target.value})}>{faculty.filter(f=>(!isFaculty||f.name===ownName)&&(role!=='HOD'||f.department===ownDepartment)).map(f=><option key={f.id}>{f.name}</option>)}</select></label>
    <label>Accreditation criterion<select value={evidenceForm.criterion} onChange={e=>setEvidenceForm({...evidenceForm,criterion:e.target.value})}>{criteria.map(x=><option key={x}>{x}</option>)}</select></label>
    <label>Evidence title<input required value={evidenceForm.title} onChange={e=>setEvidenceForm({...evidenceForm,title:e.target.value})}/></label>
    <label>Attachment (PDF/image, max 2 MB)<input type="file" accept=".pdf,image/*" onChange={e=>setEvidenceFile(e.target.files?.[0]||null)}/></label>
