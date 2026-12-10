@@ -4,7 +4,7 @@ import {
   ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
   LifeBuoy, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, Wallet,
   BriefcaseBusiness, Award, FolderCheck, Clock3, UserCheck, X, ChartNoAxesCombined,
-  Eye, EyeOff, Mail, LockKeyhole, ArrowRight, MessageCircle, Send, Bot
+  Eye, EyeOff, Mail, LockKeyhole, ArrowRight, Send, Bot
 } from 'lucide-react';
 
 type Role = 'Administrator' | 'Principal' | 'Chairman' | 'HOD' | 'Faculty';
