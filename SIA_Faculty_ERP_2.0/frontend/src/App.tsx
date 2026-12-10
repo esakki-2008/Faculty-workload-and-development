@@ -443,6 +443,100 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
  </section>;
 }
 
+
+function ReportsModule({role}:{role:Role}) {
+ const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
+ const [departments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
+ const [work]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
+ const [slots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
+ const [leaves]=useState<LeaveRecord[]>(()=>readDemo('sia-leave-records',initialLeaves));
+ const [attendance]=useState<AttendanceRecord[]>(()=>readDemo('sia-attendance-records',initialAttendance));
+ const [development]=useState<DevelopmentRecord[]>(()=>readDemo('sia-development-records',initialDevelopment));
+ const [research]=useState<ResearchRecord[]>(()=>readDemo('sia-research-records',initialResearch));
+ const [evidence]=useState<AccreditationEvidence[]>(()=>readDemo('sia-iqac-evidence',initialEvidence));
+ const [academicYear,setAcademicYear]=useState('2026–27');
+ const [semester,setSemester]=useState('All semesters');
+ const [department,setDepartment]=useState(role==='HOD'?'Information Technology':'All departments');
+ const [person,setPerson]=useState(role==='Faculty'?'Dr. Meera Shah':'All faculty');
+ const [message,setMessage]=useState('');
+ const isFaculty=role==='Faculty'; const isHod=role==='HOD';
+ const ownName='Dr. Meera Shah'; const ownDepartment='Information Technology';
+ const scopeFaculty=faculty.filter(f=>(!isHod||f.department===ownDepartment)&&(!isFaculty||f.name===ownName));
+ const visibleDepartment=isFaculty?ownDepartment:department;
+ const facultyScope=(name:string,dept:string)=>((!isFaculty||name===ownName)&&(!isHod||dept===ownDepartment)&&(visibleDepartment==='All departments'||dept===visibleDepartment)&&(person==='All faculty'||name===person));
+ const visibleFaculty=scopeFaculty.filter(f=>(visibleDepartment==='All departments'||f.department===visibleDepartment)&&(person==='All faculty'||f.name===person));
+ const visibleWork=work.filter(x=>facultyScope(x.faculty,x.department));
+ const visibleSlots=slots.filter(x=>facultyScope(x.faculty,faculty.find(f=>f.name===x.faculty)?.department||''));
+ const visibleLeaves=leaves.filter(x=>facultyScope(x.faculty,x.department));
+ const visibleAttendance=attendance.filter(x=>facultyScope(x.faculty,x.department));
+ const visibleDevelopment=development.filter(x=>facultyScope(x.faculty,x.department));
+ const visibleResearch=research.filter(x=>facultyScope(x.faculty,x.department));
+ const visibleEvidence=evidence.filter(x=>facultyScope(x.faculty,x.department));
+ const sum=(values:number[])=>values.reduce((a,b)=>a+b,0);
+ const pendingLeaves=visibleLeaves.filter(x=>x.status==='Pending').length;
+ const presentCount=visibleAttendance.filter(x=>x.status==='Present').length;
+ const reportNote='Filters: '+academicYear+' · '+semester+' · '+visibleDepartment+' · '+(isFaculty?ownName:person)+'. '+(semester!=='All semesters'?'Semester is a report context only; current demo records do not store semester metadata. ':'')+'Records without an academic-year field are included in the selected report context.';
+ const csvCell=(value:unknown)=>'"'+String(value??'').replace(/"/g,'""')+'"';
+ const exportCsv=(filename:string,headers:string[],rows:(string|number)[][])=>{
+  const csv=[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'}));
+  const a=document.createElement('a');a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);
+  setMessage(filename+' exported. Open it in Excel or another spreadsheet app.');
+ };
+ const exportAll=()=>{
+  const rows=[
+   ['Faculty', ['Faculty ID','Name','Email','Department','Designation','Status'],visibleFaculty.map(x=>[x.id,x.name,x.email,x.department,x.designation,x.status])],
+   ['Workload',['ID','Faculty','Department','Assigned hours','Completed hours','Approved extra hours'],visibleWork.map(x=>[x.id,x.faculty,x.department,x.assigned,x.completed,x.approvedExtra])],
+   ['Leave',['ID','Faculty','Department','Type','From','To','Days','Reason','Status','Reviewed by'],visibleLeaves.map(x=>[x.id,x.faculty,x.department,x.type,x.from,x.to,x.days,x.reason,x.status,x.reviewedBy||''])],
+   ['Attendance',['ID','Date','Faculty','Department','Status','Note'],visibleAttendance.map(x=>[x.id,x.date,x.faculty,x.department,x.status,x.note])],
+   ['Development',['ID','Faculty','Department','Category','Title','Organiser','Start date','End date','Hours','Status'],visibleDevelopment.map(x=>[x.id,x.faculty,x.department,x.category,x.title,x.organiser,x.startDate,x.endDate,x.hours,x.status])],
+   ['Research',['ID','Faculty','Department','Kind','Title','Venue','Year','DOI','Status'],visibleResearch.map(x=>[x.id,x.faculty,x.department,x.kind,x.title,x.venue,x.year,x.doi,x.status])],
+   ['Accreditation_Evidence',['ID','Faculty','Department','Criterion','Title','Submitted','Status','Verified by'],visibleEvidence.map(x=>[x.id,x.faculty,x.department,x.criterion,x.title,x.submitted,x.status,x.verifiedBy||''])]
+  ] as [string,string[],(string|number)[][]][];
+  rows.forEach(([name,headers,data])=>exportCsv('SIA_'+name+'_Report.csv',headers,data));
+  setMessage('Seven CSV reports exported using the current role and department filters.');
+ };
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">INSTITUTIONAL INSIGHTS · {role.toUpperCase()}</div><h1>{isFaculty?'My Reports':isHod?'Department Reports':'Reports & Analytics'}</h1><p>Transparent operational summaries generated from the records stored in this browser.</p></div><div className="heading-actions"><button className="secondary" onClick={()=>window.print()}><FileText size={15}/> Print report</button><button className="primary" onClick={exportAll}><FileText size={15}/> Export all CSVs</button></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Local demo analytics</b><small>Reports use browser-local sample records, not live college data. Chairman has read-only reporting access. HOD and Faculty views are scoped to their demo department or profile.</small></div></div>
+  <article className="surface academic-controls">
+   <div><div className="eyebrow">REPORT PARAMETERS</div><h3>Filter report scope</h3><p>{reportNote}</p></div>
+   <label>Academic year<select value={academicYear} onChange={e=>setAcademicYear(e.target.value)}>{['2025–26','2026–27','2027–28'].map(x=><option key={x}>{x}</option>)}</select></label>
+   <label>Semester<select value={semester} onChange={e=>setSemester(e.target.value)}>{['All semesters',...Array.from({length:6},(_,i)=>'Semester '+(i+1))].map(x=><option key={x}>{x}</option>)}</select></label>
+   {!isFaculty&&<label>Department<select value={department} onChange={e=>{setDepartment(e.target.value);setPerson('All faculty')}}>{(isHod?['Information Technology']:['All departments',...departments.map(d=>d.name)]).map(x=><option key={x}>{x}</option>)}</select></label>}
+   {!isFaculty&&<label>Faculty member<select value={person} onChange={e=>setPerson(e.target.value)}><option>All faculty</option>{scopeFaculty.filter(f=>visibleDepartment==='All departments'||f.department===visibleDepartment).map(f=><option key={f.id}>{f.name}</option>)}</select></label>}
+  </article>
+  {message&&<div className="module-feedback" role="status">{message}</div>}
+  <div className="module-stats">
+   <article className="kpi"><span>Faculty records</span><strong>{visibleFaculty.length}</strong><small>In selected scope</small></article>
+   <article className="kpi"><span>Assigned teaching hours</span><strong>{sum(visibleWork.map(x=>x.assigned))}</strong><small>Weekly allocation total</small></article>
+   <article className="kpi"><span>Completed teaching hours</span><strong>{sum(visibleWork.map(x=>x.completed))}</strong><small>Recorded completion total</small></article>
+   <article className="kpi"><span>Approved extra hours</span><strong>{sum(visibleWork.map(x=>x.approvedExtra))}</strong><small>Approved workload total</small></article>
+   <article className="kpi"><span>Pending leave</span><strong>{pendingLeaves}</strong><small>Awaiting review</small></article>
+   <article className="kpi"><span>Present attendance</span><strong>{presentCount}/{visibleAttendance.length}</strong><small>Present entries in register</small></article>
+   <article className="kpi"><span>Development activities</span><strong>{visibleDevelopment.length}</strong><small>Faculty portfolio entries</small></article>
+   <article className="kpi"><span>Research records</span><strong>{visibleResearch.length}</strong><small>Publications and research</small></article>
+   <article className="kpi"><span>Verified evidence</span><strong>{visibleEvidence.filter(x=>x.status==='Verified').length}</strong><small>Accreditation records</small></article>
+  </div>
+  <article className="surface"><div className="panel-heading"><div><h3>Department workload summary</h3><p>Assigned and completed hours, compared with the 16-hour standard.</p></div><ChartNoAxesCombined size={18}/></div>
+   <div className="table-wrap"><table><thead><tr><th>DEPARTMENT</th><th>FACULTY</th><th>ASSIGNED</th><th>COMPLETED</th><th>APPROVED EXTRA</th><th>COMPLETION</th></tr></thead><tbody>{Array.from(new Set(visibleWork.map(x=>x.department))).map(dept=>{const rows=visibleWork.filter(x=>x.department===dept);const assigned=sum(rows.map(x=>x.assigned));const completed=sum(rows.map(x=>x.completed));return <tr key={dept}><td><b>{dept}</b></td><td>{rows.length}</td><td>{assigned} hrs</td><td>{completed} hrs</td><td>{sum(rows.map(x=>x.approvedExtra))} hrs</td><td>{assigned?Math.round(completed/assigned*100):0}%</td></tr>})}{!visibleWork.length&&<tr><td colSpan={6} className="empty-state">No workload records in this scope.</td></tr>}</tbody></table></div>
+  </article>
+  <div className="module-columns">
+   <article className="surface"><div className="panel-heading"><div><h3>Leave & attendance</h3><p>Current register counts</p></div><CalendarDays size={18}/></div><div className="rule-list"><div><b>{visibleLeaves.length} leave requests</b><span>{pendingLeaves} pending · {visibleLeaves.filter(x=>x.status==='Approved').length} approved · {visibleLeaves.filter(x=>x.status==='Rejected').length} rejected</span></div><div><b>{visibleAttendance.length} attendance entries</b><span>{presentCount} present · {visibleAttendance.filter(x=>x.status==='Absent').length} absent · {visibleAttendance.filter(x=>x.status==='On Leave').length} on leave · {visibleAttendance.filter(x=>x.status==='Late').length} late</span></div></div></article>
+   <article className="surface"><div className="panel-heading"><div><h3>Faculty development & quality</h3><p>Professional and accreditation records</p></div><Award size={18}/></div><div className="rule-list"><div><b>{visibleDevelopment.length} development activities</b><span>{visibleDevelopment.filter(x=>x.status==='Verified').length} verified · {visibleDevelopment.filter(x=>x.status==='Submitted').length} submitted</span></div><div><b>{visibleResearch.length} research records</b><span>{visibleEvidence.filter(x=>x.status==='Verified').length} verified evidence · {visibleEvidence.filter(x=>x.status==='Pending').length} pending evidence</span></div></div></article>
+  </div>
+  <article className="surface"><div className="module-toolbar"><div><h3>Export individual datasets</h3><p>CSV files are Excel-compatible. Exports respect the selected role, department and faculty scope.</p></div></div><div className="quick-actions">
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Faculty_Report.csv',['Faculty ID','Name','Email','Department','Designation','Status'],visibleFaculty.map(x=>[x.id,x.name,x.email,x.department,x.designation,x.status]))}><span><Users size={17}/></span><b>Faculty CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Workload_Report.csv',['ID','Faculty','Department','Assigned','Completed','Approved extra'],visibleWork.map(x=>[x.id,x.faculty,x.department,x.assigned,x.completed,x.approvedExtra]))}><span><BookOpen size={17}/></span><b>Workload CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Leave_Report.csv',['ID','Faculty','Department','Type','From','To','Days','Reason','Status'],visibleLeaves.map(x=>[x.id,x.faculty,x.department,x.type,x.from,x.to,x.days,x.reason,x.status]))}><span><CalendarDays size={17}/></span><b>Leave CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Attendance_Report.csv',['ID','Date','Faculty','Department','Status','Note'],visibleAttendance.map(x=>[x.id,x.date,x.faculty,x.department,x.status,x.note]))}><span><UserCheck size={17}/></span><b>Attendance CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Development_Report.csv',['ID','Faculty','Department','Category','Title','Organiser','Start','End','Hours','Status'],visibleDevelopment.map(x=>[x.id,x.faculty,x.department,x.category,x.title,x.organiser,x.startDate,x.endDate,x.hours,x.status]))}><span><Award size={17}/></span><b>Development CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Research_Report.csv',['ID','Faculty','Department','Kind','Title','Venue','Year','DOI','Status'],visibleResearch.map(x=>[x.id,x.faculty,x.department,x.kind,x.title,x.venue,x.year,x.doi,x.status]))}><span><BookOpen size={17}/></span><b>Research CSV</b><span className="quick-arrow">↓</span></button>
+   <button className="quick-action" onClick={()=>exportCsv('SIA_Accreditation_Evidence_Report.csv',['ID','Faculty','Department','Criterion','Title','Submitted','Status','Verified by'],visibleEvidence.map(x=>[x.id,x.faculty,x.department,x.criterion,x.title,x.submitted,x.status,x.verifiedBy||'']))}><span><ShieldCheck size={17}/></span><b>Evidence CSV</b><span className="quick-arrow">↓</span></button>
+  </div></article>
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -469,6 +563,7 @@ export default function App() {
   const isWorkloadTimetablePage=['Workload Management','Workload Allocation','My Workload','Timetable','My Timetable'].includes(page);
    const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const isDevelopmentPage=['Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents'].includes(page);
+  const isReportsPage=['Reports','Department Reports'].includes(page);
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -533,7 +628,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
