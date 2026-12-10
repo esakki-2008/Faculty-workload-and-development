@@ -314,6 +314,65 @@ function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
  </section>;
 }
 
+
+type LeaveRecord={id:string;faculty:string;department:string;type:'Casual'|'Medical'|'Earned'|'Other';from:string;to:string;days:number;reason:string;status:'Pending'|'Approved'|'Rejected';submitted:string;reviewedBy?:string};
+type AttendanceRecord={id:string;date:string;faculty:string;department:string;status:'Present'|'Absent'|'On Leave'|'Late';note:string};
+const initialLeaves:LeaveRecord[]=[
+ {id:'LV-1001',faculty:'Ms. Priya Nair',department:'Information Technology',type:'Casual',from:'2026-12-14',to:'2026-12-15',days:2,reason:'Personal commitment',status:'Pending',submitted:'2026-12-10'},
+ {id:'LV-1002',faculty:'Mr. Sameer Khan',department:'Computer Science',type:'Medical',from:'2026-12-08',to:'2026-12-08',days:1,reason:'Medical appointment',status:'Approved',submitted:'2026-12-07',reviewedBy:'HOD'}
+];
+const initialAttendance:AttendanceRecord[]=[
+ {id:'AT-01',date:'2026-12-10',faculty:'Dr. Meera Shah',department:'Information Technology',status:'Present',note:''},
+ {id:'AT-02',date:'2026-12-10',faculty:'Prof. Karan Joshi',department:'Information Technology',status:'Present',note:''},
+ {id:'AT-03',date:'2026-12-10',faculty:'Ms. Priya Nair',department:'Information Technology',status:'On Leave',note:'Approved leave'},
+ {id:'AT-04',date:'2026-12-10',faculty:'Mr. Sameer Khan',department:'Computer Science',status:'Late',note:'Reported after first period'},
+ {id:'AT-05',date:'2026-12-10',faculty:'Dr. Neha Kulkarni',department:'Commerce',status:'Present',note:''}
+];
+function LeaveAttendanceModule({page,role}:{page:string;role:Role}) {
+ const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
+ const [leaves,setLeaves]=useState<LeaveRecord[]>(()=>readDemo('sia-leave-records',initialLeaves));
+ const [attendance,setAttendance]=useState<AttendanceRecord[]>(()=>readDemo('sia-attendance-records',initialAttendance));
+ const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
+ const [work,setWork]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
+ const [form,setForm]=useState({faculty:'Dr. Meera Shah',type:'Casual' as LeaveRecord['type'],from:'2026-12-14',to:'2026-12-14',reason:''});
+ const [attForm,setAttForm]=useState({date:'2026-12-10',faculty:'Dr. Meera Shah',status:'Present' as AttendanceRecord['status'],note:''});
+ const [filter,setFilter]=useState('All');const [search,setSearch]=useState('');const [message,setMessage]=useState('');
+ const [substitutes,setSubstitutes]=useState<Record<string,string>>({});
+ const isFaculty=role==='Faculty';const isHod=role==='HOD';const isHr=role==='HR / Office';const canReview=role==='Administrator'||role==='Principal'||isHod||isHr;const canMark=!isFaculty;
+ const ownName='Dr. Meera Shah';const ownDepartment='Information Technology';
+ const persistLeaves=(v:LeaveRecord[])=>{setLeaves(v);localStorage.setItem('sia-leave-records',JSON.stringify(v));};
+ const persistAttendance=(v:AttendanceRecord[])=>{setAttendance(v);localStorage.setItem('sia-attendance-records',JSON.stringify(v));};
+ const visibleLeaves=leaves.filter(x=>(!isFaculty||x.faculty===ownName)&&(!isHod||x.department===ownDepartment)&&(filter==='All'||x.status===filter)&&(x.faculty+' '+x.department+' '+x.type).toLowerCase().includes(search.toLowerCase()));
+ const visibleAttendance=attendance.filter(x=>(!isFaculty||x.faculty===ownName)&&(!isHod||x.department===ownDepartment)&&(x.faculty+' '+x.department+' '+x.date).toLowerCase().includes(search.toLowerCase()));
+ const submitLeave=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=faculty.find(f=>f.name===form.faculty);if(!person||form.to<form.from){setMessage('Please check the faculty member and leave dates.');return;}const days=Math.max(1,Math.round((new Date(form.to+'T00:00:00').getTime()-new Date(form.from+'T00:00:00').getTime())/86400000)+1);persistLeaves([{id:'LV-'+Date.now(),faculty:person.name,department:person.department,type:form.type,from:form.from,to:form.to,days,reason:form.reason,status:'Pending',submitted:new Date().toISOString().slice(0,10)},...leaves]);setForm({...form,reason:''});setMessage('Leave request submitted and saved in this browser.');};
+ const reviewLeave=(id:string,status:'Approved'|'Rejected')=>{if(!canReview)return;const target=leaves.find(x=>x.id===id);if(!target||target.status!=='Pending'||(isHod&&target.department!==ownDepartment))return;persistLeaves(leaves.map(x=>x.id===id?{...x,status,reviewedBy:role}:x));setMessage('Leave request '+status.toLowerCase()+'.');};
+ const markAttendance=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=faculty.find(f=>f.name===attForm.faculty);if(!person)return;const existing=attendance.find(x=>x.date===attForm.date&&x.faculty===attForm.faculty);const row:AttendanceRecord={id:existing?.id||'AT-'+Date.now(),...attForm,department:person.department};persistAttendance(existing?attendance.map(x=>x.id===existing.id?row:x):[row,...attendance]);setMessage('Attendance record saved.');};
+ const assignCover=(row:AttendanceRecord)=>{const name=substitutes[row.id];if(!name)return;const affected=slots.filter(s=>s.faculty===row.faculty&&s.status==='Scheduled');if(!affected.length){setMessage('No scheduled timetable sessions were found for this faculty member.');return;}const next=slots.map(s=>s.faculty===row.faculty&&s.status==='Scheduled'?{...s,substitute:name,status:'Completed' as const}:s);setSlots(next);localStorage.setItem('sia-timetable-records',JSON.stringify(next));const updated=work.map(w=>w.faculty===name?{...w,completed:w.completed+affected.length}:w);setWork(updated);localStorage.setItem('sia-workload-records',JSON.stringify(updated));setMessage(name+' assigned to '+affected.length+' session(s). Completed-hour credit goes to the substitute only.');};
+ const title=page==='Leave Requests'?'Leave Requests':page==='Leave Administration'?'Leave Administration':page==='Approvals'?'Approvals':'Leave & Attendance';
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">PEOPLE OPERATIONS · {role.toUpperCase()}</div><h1>{title}</h1><p>Manage faculty leave, daily attendance, absence coverage and approval decisions.</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Local demo records</b><small>Leave, attendance and substitute updates are stored in this browser only. Sample records are illustrative.</small></div></div>
+  {message&&<div className="module-feedback" role="status">{message}</div>}
+  <div className="module-stats"><article className="kpi"><span>Leave requests</span><strong>{leaves.filter(x=>!isHod||x.department===ownDepartment).length}</strong><small>Visible requests</small></article><article className="kpi"><span>Pending review</span><strong>{leaves.filter(x=>x.status==='Pending'&&(!isHod||x.department===ownDepartment)).length}</strong><small>Awaiting decision</small></article><article className="kpi"><span>Attendance entries</span><strong>{visibleAttendance.length}</strong><small>Saved daily records</small></article></div>
+  {isFaculty&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>Apply for leave</h3><p>Submit a request for review by the authorised college office.</p></div><CalendarDays size={18}/></div><form className="module-form" onSubmit={submitLeave}>
+   <label>Faculty member<select value={form.faculty} onChange={e=>setForm({...form,faculty:e.target.value})}><option>{ownName}</option></select></label>
+   <label>Leave type<select value={form.type} onChange={e=>setForm({...form,type:e.target.value as LeaveRecord['type']})}>{['Casual','Medical','Earned','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
+   <label>From date<input type="date" required value={form.from} onChange={e=>setForm({...form,from:e.target.value})}/></label><label>To date<input type="date" min={form.from} required value={form.to} onChange={e=>setForm({...form,to:e.target.value})}/></label>
+   <label className="span-two">Reason<textarea required value={form.reason} onChange={e=>setForm({...form,reason:e.target.value})} placeholder="Briefly explain the reason for leave"/></label><div className="form-actions"><button className="primary" type="submit">Submit leave request</button></div>
+  </form></article>}
+  <article className="surface"><div className="module-toolbar"><div><h3>Leave register</h3><p>{visibleLeaves.length} matching requests · Pending requests require an authorised review.</p></div><div className="toolbar-filters"><select value={filter} onChange={e=>setFilter(e.target.value)} aria-label="Filter leave status">{['All','Pending','Approved','Rejected'].map(x=><option key={x}>{x}</option>)}</select><label className="module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search faculty or department"/></label></div></div>
+   <div className="table-wrap"><table><thead><tr><th>FACULTY / DEPARTMENT</th><th>LEAVE</th><th>DATES</th><th>DAYS</th><th>REASON</th><th>STATUS</th><th>DECISION</th></tr></thead><tbody>{visibleLeaves.map(x=><tr key={x.id}><td><b>{x.faculty}</b><small className="cell-subtitle">{x.department} · {x.id}</small></td><td>{x.type}</td><td>{x.from}<small className="cell-subtitle">to {x.to}</small></td><td>{x.days}</td><td>{x.reason}</td><td><span className={'status '+(x.status==='Approved'?'green':x.status==='Rejected'?'amber':'blue')}>{x.status}</span>{x.reviewedBy&&<small className="cell-subtitle">By {x.reviewedBy}</small>}</td><td>{canReview&&x.status==='Pending'&&(!isHod||x.department===ownDepartment)?<div className="table-actions"><button className="secondary small" onClick={()=>reviewLeave(x.id,'Approved')}>Approve</button><button className="secondary small" onClick={()=>reviewLeave(x.id,'Rejected')}>Reject</button></div>:<span className="cell-subtitle">{x.status==='Pending'?'Awaiting authorised review':'No action'}</span>}</td></tr>)}{!visibleLeaves.length&&<tr><td colSpan={7} className="empty-state">No leave requests match this view.</td></tr>}</tbody></table></div>
+  </article>
+  {canMark&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>Record faculty attendance</h3><p>Mark daily attendance for a faculty member.</p></div><UserCheck size={18}/></div><form className="module-form attendance-form" onSubmit={markAttendance}>
+   <label>Date<input type="date" required value={attForm.date} onChange={e=>setAttForm({...attForm,date:e.target.value})}/></label>
+   <label>Faculty member<select value={attForm.faculty} onChange={e=>setAttForm({...attForm,faculty:e.target.value})}>{faculty.filter(f=>!isHod||f.department===ownDepartment).map(f=><option key={f.id}>{f.name}</option>)}</select></label>
+   <label>Attendance status<select value={attForm.status} onChange={e=>setAttForm({...attForm,status:e.target.value as AttendanceRecord['status']})}>{['Present','Absent','On Leave','Late'].map(x=><option key={x}>{x}</option>)}</select></label>
+   <label>Note<input value={attForm.note} onChange={e=>setAttForm({...attForm,note:e.target.value})} placeholder="Optional note"/></label><div className="form-actions"><button className="primary" type="submit">Save attendance</button></div>
+  </form></article>}
+  <article className="surface"><div className="module-toolbar"><div><h3>Faculty attendance register</h3><p>Daily status and absence coverage.</p></div></div><div className="table-wrap"><table><thead><tr><th>DATE</th><th>FACULTY</th><th>DEPARTMENT</th><th>STATUS</th><th>NOTE</th><th>SUBSTITUTE COVER</th></tr></thead><tbody>{visibleAttendance.map(x=><tr key={x.id}><td>{x.date}</td><td><b>{x.faculty}</b></td><td>{x.department}</td><td><span className={'status '+(x.status==='Present'?'green':x.status==='Absent'?'amber':'blue')}>{x.status}</span></td><td>{x.note||'—'}</td><td>{canMark&&x.status!=='Present'?<div className="table-actions"><select value={substitutes[x.id]||''} onChange={e=>setSubstitutes({...substitutes,[x.id]:e.target.value})}><option value="">Choose substitute</option>{faculty.filter(f=>f.name!==x.faculty&&(!isHod||f.department===ownDepartment)).map(f=><option key={f.id}>{f.name}</option>)}</select><button className="secondary small" onClick={()=>assignCover(x)}>Assign</button></div>:<span className="cell-subtitle">—</span>}</td></tr>)}{!visibleAttendance.length&&<tr><td colSpan={6} className="empty-state">No attendance entries found.</td></tr>}</tbody></table></div></article>
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -338,6 +397,7 @@ export default function App() {
   const nav=workspaces[role];
   const isManagementPage=['Faculty Directory','Department Faculty','Faculty Records','Departments','Academic Structure'].includes(page);
   const isWorkloadTimetablePage=['Workload Management','Workload Allocation','My Workload','Timetable','My Timetable'].includes(page);
+   const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -402,7 +462,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:<>
+        {isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='IQAC Coordinator'?'Quality Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='IQAC Coordinator'?'Quality assurance snapshot':role==='HR / Office'?'Faculty services snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
