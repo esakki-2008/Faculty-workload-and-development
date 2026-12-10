@@ -20,7 +20,7 @@ Complete College ERP focused on faculty and academic administration. No AI autom
 4. Academic operations: workload allocation, timetable, teaching register, attendance, substitutions and conflict checks.
 5. Faculty services: leave, service records, documents and faculty development.
 6. Accreditation and quality assurance: criteria, evidence, verification status and report exports.
-7. Institutional analytics and reports: transparent, filterable dashboards and CSV/PDF exports.
+7. Institutional analytics and reports: transparent role-scoped summaries, department/faculty filters, academic-year and semester reporting context, seven Excel-compatible CSV exports, bulk CSV export and browser-printable reports. Current frontend demo data is localStorage-backed; academic-year and semester are contextual until those fields are added to the data model.
 8. ERP assistant chatbot: permission-filtered read-only tools, grounded answers, citations to ERP records and safe fallback when data is unavailable.
 9. QA and handover: automated tests, role-by-role acceptance testing, backup/restore, documentation and GitHub synchronization. No deployment until explicitly requested.
 
