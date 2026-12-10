@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import {
   Activity, Bell, BookOpen, Building2, CalendarDays, CheckCircle2, ChevronDown,
   ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
@@ -171,7 +171,7 @@ export default function App() {
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
-  const handleDemoLogin=(event:React.FormEvent<HTMLFormElement>)=>{
+  const handleDemoLogin=(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
     if(!loginEmail.trim()||!loginPassword.trim()){setLoginMessage('Enter an email address and password to continue.');return;}
     setLoginMessage('');
