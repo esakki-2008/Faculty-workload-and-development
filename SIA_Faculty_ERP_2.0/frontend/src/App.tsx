@@ -7,7 +7,7 @@ import {
   Eye, EyeOff, Mail, LockKeyhole, ArrowRight
 } from 'lucide-react';
 
-type Role = 'Administrator' | 'Principal' | 'HOD' | 'Faculty' | 'IQAC Coordinator' | 'HR / Office';
+type Role = 'Administrator' | 'Principal' | 'Chairman' | 'HOD' | 'Faculty';
 type Metric = { label: string; value: string; note: string; icon: typeof Users; trend?: string };
 type RecordRow = { primary: string; secondary: string; values: string[]; status: string; tone: 'green'|'blue'|'amber'|'purple' };
 type DashboardConfig = {
@@ -19,11 +19,10 @@ type DashboardConfig = {
 };
 const workspaces: Record<Role,string[]> = {
   Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents','Reports','System Settings'],
-  Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Reports'],
-  HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Department Reports'],
-  Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','My Documents'],
-  'IQAC Coordinator': ['Overview','Accreditation Criteria','Evidence Repository','Faculty Development Records','Quality Reports'],
-  'HR / Office': ['Overview','Faculty Records','Service Documents','Leave Administration','Staff Reports']
+  Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Accreditation Criteria','Evidence Repository','Quality Reports','Reports'],
+  Chairman: ['Overview','Institutional Overview','Department Performance','Reports'],
+  HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Faculty Development','Accreditation Criteria','Evidence Repository','Department Reports'],
+  Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','Accreditation Criteria','Evidence Repository','My Documents'],
 };
 const dashboards: Record<Role,DashboardConfig> = {
   Administrator: {
@@ -67,6 +66,27 @@ const dashboards: Record<Role,DashboardConfig> = {
       {primary:'Management Studies',secondary:'Department',values:['Mr. Rohan Desai','12','Report pending'],status:'Pending',tone:'blue'}
     ],
     actions:[{label:'Review approvals',icon:ClipboardCheck,target:'Approvals'},{label:'Department performance',icon:ChartNoAxesCombined,target:'Department Performance'},{label:'Open reports',icon:FileText,target:'Reports'}]
+  Chairman: {
+    eyebrow:'CHAIRMAN / GOVERNANCE',welcome:'Institutional governance',description:'Institution-wide strategic oversight, institutional performance and major governance information.',
+    metrics:[
+      {label:'Active departments',value:'08',note:'All reporting this term',icon:Building2},
+      {label:'Faculty strength',value:'86',note:'Current faculty records',icon:Users},
+      {label:'Major decisions',value:'05',note:'Institutional decisions',icon:ClipboardCheck,trend:'Action required'},
+      {label:'FDP participation',value:'72%',note:'Faculty participation rate',icon:GraduationCap}
+    ],
+    leftTitle:'Department performance',leftSubtitle:'Department-wise academic activity snapshot',
+    bars:[{label:'Information Technology',meta:'Workload completion · 84%',value:84},{label:'Computer Science',meta:'Workload completion · 76%',value:76},{label:'Commerce',meta:'Workload completion · 68%',value:68},{label:'Management Studies',meta:'Workload completion · 59%',value:59}],
+    rightTitle:'Institutional overview',rightSubtitle:'Institution-wide priorities and recent updates',
+    activity:[{title:'Additional hours approval',meta:'Information Technology · Today',tag:'Review',icon:Clock3},{title:'Faculty development proposal',meta:'Computer Science · Today',tag:'Review',icon:GraduationCap},{title:'Department workload report',meta:'Commerce · Yesterday',tag:'Received',icon:ChartNoAxesCombined},{title:'Leave escalation',meta:'Management Studies · Yesterday',tag:'Review',icon:CalendarDays}],
+    tableTitle:'Department summary',tableSubtitle:'High-level status for management review',columns:['Department','HOD / Coordinator','Faculty','Status'],
+    rows:[
+      {primary:'Information Technology',secondary:'Department',values:['Dr. Meera Shah','18','On track'],status:'On track',tone:'green'},
+      {primary:'Computer Science',secondary:'Department',values:['Prof. Arjun Patil','16','Review due'],status:'Review due',tone:'amber'},
+      {primary:'Commerce',secondary:'Department',values:['Ms. Neha Kulkarni','14','On track'],status:'On track',tone:'green'},
+      {primary:'Management Studies',secondary:'Department',values:['Mr. Rohan Desai','12','Report pending'],status:'Pending',tone:'blue'}
+    ],
+    actions:[{label:'View institutional activity',icon:ClipboardCheck,target:'Approvals'},{label:'Department performance',icon:ChartNoAxesCombined,target:'Department Performance'},{label:'Open reports',icon:FileText,target:'Reports'}]
+  },
   },
   HOD: {
     eyebrow:'HEAD OF DEPARTMENT',welcome:'Department workspace',description:'Monitor your department faculty, teaching allocation, timetable and requests.',
@@ -110,48 +130,6 @@ const dashboards: Record<Role,DashboardConfig> = {
     ],
     actions:[{label:'View my timetable',icon:CalendarDays,target:'My Timetable'},{label:'Update teaching register',icon:ClipboardCheck,target:'Teaching Register'},{label:'Apply for leave',icon:BriefcaseBusiness,target:'Leave & Attendance'}]
   },
-  'IQAC Coordinator': {
-    eyebrow:'INTERNAL QUALITY ASSURANCE CELL',welcome:'Quality assurance workspace',description:'Track accreditation criteria, evidence collection, verification and quality documentation.',
-    metrics:[
-      {label:'Criteria tracked',value:'07',note:'Active quality criteria',icon:ClipboardList},
-      {label:'Evidence records',value:'128',note:'Across departments',icon:FolderCheck},
-      {label:'Awaiting verification',value:'18',note:'Submitted evidence items',icon:FileCheck2,trend:'Review queue'},
-      {label:'Verified this term',value:'86%',note:'Evidence verification progress',icon:CheckCircle2}
-    ],
-    leftTitle:'Evidence collection progress',leftSubtitle:'Illustrative completion by quality area',
-    bars:[{label:'Curricular aspects',meta:'Criterion 1 · 24 of 28 records',value:86},{label:'Teaching and learning',meta:'Criterion 2 · 18 of 24 records',value:75},{label:'Research and extension',meta:'Criterion 3 · 21 of 30 records',value:70},{label:'Infrastructure and learning resources',meta:'Criterion 4 · 16 of 22 records',value:73}],
-    rightTitle:'Evidence verification queue',rightSubtitle:'Recently submitted documentation',
-    activity:[{title:'FDP participation evidence',meta:'Information Technology · Today',tag:'Verify',icon:GraduationCap},{title:'Research publication record',meta:'Computer Science · Today',tag:'Verify',icon:FileText},{title:'Student activity report',meta:'Commerce · Yesterday',tag:'Received',icon:FolderCheck},{title:'Infrastructure utilisation data',meta:'Office · Yesterday',tag:'Review',icon:Building2}],
-    tableTitle:'Recent evidence submissions',tableSubtitle:'Illustrative IQAC evidence register',columns:['Evidence item','Department','Criterion','Submitted'],
-    rows:[
-      {primary:'Faculty FDP certificates',secondary:'Evidence ID · IQ-104',values:['Information Technology','2.3','Today'],status:'Pending',tone:'amber'},
-      {primary:'Research publication list',secondary:'Evidence ID · IQ-105',values:['Computer Science','3.1','Today'],status:'Pending',tone:'amber'},
-      {primary:'Extension activity report',secondary:'Evidence ID · IQ-098',values:['Commerce','3.4','Yesterday'],status:'Verified',tone:'green'},
-      {primary:'Library utilisation summary',secondary:'Evidence ID · IQ-092',values:['Library','4.2','Yesterday'],status:'In review',tone:'blue'}
-    ],
-    actions:[{label:'Review evidence',icon:FolderCheck,target:'Evidence Repository'},{label:'Browse criteria',icon:ClipboardList,target:'Accreditation Criteria'},{label:'Quality reports',icon:ChartNoAxesCombined,target:'Quality Reports'}]
-  },
-  'HR / Office': {
-    eyebrow:'HUMAN RESOURCES & COLLEGE OFFICE',welcome:'Faculty services workspace',description:'Manage faculty service information, official documents, leave administration and staff records.',
-    metrics:[
-      {label:'Faculty records',value:'86',note:'Registered staff profiles',icon:Users},
-      {label:'Documents pending',value:'09',note:'Awaiting filing or review',icon:FileText,trend:'Follow up'},
-      {label:'Leave applications',value:'06',note:'Currently under process',icon:CalendarDays},
-      {label:'Records complete',value:'91%',note:'Service profile checklist',icon:FolderCheck}
-    ],
-    leftTitle:'Faculty record completion',leftSubtitle:'Service profile documentation status',
-    bars:[{label:'Personal and contact details',meta:'82 of 86 profiles complete',value:95},{label:'Qualifications and experience',meta:'78 of 86 profiles complete',value:91},{label:'Appointment and service records',meta:'74 of 86 profiles complete',value:86},{label:'Certificates and supporting files',meta:'70 of 86 profiles complete',value:81}],
-    rightTitle:'Office follow-ups',rightSubtitle:'Recent staff administration items',
-    activity:[{title:'Qualification document received',meta:'Information Technology · Today',tag:'File',icon:FileCheck2},{title:'Leave application submitted',meta:'Computer Science · Today',tag:'Process',icon:CalendarDays},{title:'Service record needs update',meta:'Commerce · Yesterday',tag:'Follow up',icon:BriefcaseBusiness},{title:'New faculty profile reviewed',meta:'Management Studies · Yesterday',tag:'Complete',icon:UserCheck}],
-    tableTitle:'Recent faculty service records',tableSubtitle:'Illustrative HR and office follow-up list',columns:['Faculty member','Department','Record item','Last updated'],
-    rows:[
-      {primary:'Dr. Meera Shah',secondary:'Employee ID · SIA-014',values:['Information Technology','Qualification file','Today'],status:'Complete',tone:'green'},
-      {primary:'Prof. Arjun Patil',secondary:'Employee ID · SIA-022',values:['Computer Science','Service history','Yesterday'],status:'Review',tone:'blue'},
-      {primary:'Ms. Neha Kulkarni',secondary:'Employee ID · SIA-031',values:['Commerce','Leave application','Today'],status:'Pending',tone:'amber'},
-      {primary:'Mr. Rohan Desai',secondary:'Employee ID · SIA-046',values:['Management Studies','Certificate upload','Yesterday'],status:'Pending',tone:'amber'}
-    ],
-    actions:[{label:'Open faculty records',icon:Users,target:'Faculty Records'},{label:'Process leave',icon:CalendarDays,target:'Leave Administration'},{label:'Review documents',icon:FolderCheck,target:'Service Documents'}]
-  }
 };
 const allIcons=[LayoutDashboard,Users,Building2,BookOpen,ClipboardList,CalendarDays,Activity,CheckCircle2,FileText,Settings];
 
@@ -293,7 +271,7 @@ function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
  {feedback&&<div className="module-feedback" role="status">{feedback}</div>}
  {isWorkload?<><div className="module-stats"><article className="kpi"><span>Total assigned hours</span><strong>{totalAssigned}</strong><small>Planned teaching allocation · weekly</small></article><article className="kpi"><span>Total completed hours</span><strong>{totalCompleted}</strong><small>Actual completed teaching · weekly</small></article><article className="kpi"><span>Standard benchmark</span><strong>16 hrs</strong><small>Per faculty member · assigned and completed tracked separately</small></article></div>
  <div className="module-columns">{!isMy&&<article className="surface"><div className="panel-heading"><div><h3>Allocate teaching workload</h3><p>Set the weekly assigned and completed hours.</p></div><BookOpen size={18}/></div><form className="module-form one-column" onSubmit={addWork}>
- <label>Faculty member<select value={workForm.faculty} onChange={e=>{const f=faculty.find(x=>x.name===e.target.value);setWorkForm({...workForm,faculty:e.target.value,department:f?.department||workForm.department})}}>{faculty.map(f=><option key={f.id}>{f.name}</option>)}</select></label>
+ <label>Faculty member<select value={workForm.faculty} onChange={e=>{const f=faculty.find(x=>x.name===e.target.value);setWorkForm({...workForm,faculty:e.target.value,department:f?.department||workForm.department})}}>{faculty.filter(f=>!isFaculty||f.name===ownName).map(f=><option key={f.id}>{f.name}</option>)}</select></label>
  <label>Department<select value={workForm.department} onChange={e=>setWorkForm({...workForm,department:e.target.value})}>{departments.map(d=><option key={d.id}>{d.name}</option>)}</select></label>
  <label>Assigned hours / week<input type="number" min="0" max="60" value={workForm.assigned} onChange={e=>setWorkForm({...workForm,assigned:e.target.value})}/></label>
  <label>Completed hours<input type="number" min="0" max="60" value={workForm.completed} onChange={e=>setWorkForm({...workForm,completed:e.target.value})}/></label><button className="primary" type="submit">Save allocation</button></form></article>}
@@ -338,7 +316,7 @@ function LeaveAttendanceModule({page,role}:{page:string;role:Role}) {
  const [attForm,setAttForm]=useState({date:'2026-12-10',faculty:'Dr. Meera Shah',status:'Present' as AttendanceRecord['status'],note:''});
  const [filter,setFilter]=useState('All');const [search,setSearch]=useState('');const [message,setMessage]=useState('');
  const [substitutes,setSubstitutes]=useState<Record<string,string>>({});
- const isFaculty=role==='Faculty';const isHod=role==='HOD';const isHr=role==='HR / Office';const canReview=role==='Administrator'||role==='Principal'||isHod||isHr;const canMark=!isFaculty;
+ const isFaculty=role==='Faculty';const isHod=role==='HOD';const canReview=role==='Administrator'||role==='Principal'||isHod;const canMark=!isFaculty;
  const ownName='Dr. Meera Shah';const ownDepartment='Information Technology';
  const persistLeaves=(v:LeaveRecord[])=>{setLeaves(v);localStorage.setItem('sia-leave-records',JSON.stringify(v));};
  const persistAttendance=(v:AttendanceRecord[])=>{setAttendance(v);localStorage.setItem('sia-attendance-records',JSON.stringify(v));};
@@ -402,8 +380,8 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
  const [certificate,setCertificate]=useState<File|null>(null);
  const [evidenceFile,setEvidenceFile]=useState<File|null>(null);
  const isFaculty=role==='Faculty';
- const isIqac=role==='IQAC Coordinator';
- const canVerify=isIqac||role==='Administrator'||role==='Principal';
+ const canVerify=role==='Administrator'||role==='Principal';
+ const canSubmitEvidence=role==='Administrator'||role==='Principal'||role==='HOD'||role==='Faculty';
  const ownName='Dr. Meera Shah';
  const visibleDev=development.filter(x=>(!isFaculty||x.faculty===ownName)&&(x.faculty+' '+x.department+' '+x.title+' '+x.category).toLowerCase().includes(search.toLowerCase())&&(statusFilter==='All'||x.status===statusFilter));
  const visibleResearch=research.filter(x=>(!isFaculty||x.faculty===ownName)&&(x.faculty+' '+x.department+' '+x.title+' '+x.kind).toLowerCase().includes(search.toLowerCase()));
@@ -415,18 +393,18 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
  const readFile=(file:File|null,callback:(name:string,data?:string)=>void)=>{if(!file){callback('');return;}if(file.size>2*1024*1024){setMessage('File is larger than 2 MB. Choose a smaller PDF or image.');return;}const reader=new FileReader();reader.onload=()=>callback(file.name,typeof reader.result==='string'?reader.result:undefined);reader.onerror=()=>setMessage('Could not read the selected file.');reader.readAsDataURL(file);};
  const addDevelopment=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=facultyFor(devForm.faculty);if(!person||!devForm.title.trim()||devForm.endDate<devForm.startDate){setMessage('Check the activity title, faculty and dates.');return;}readFile(certificate,(fileName,fileData)=>{const row:DevelopmentRecord={id:'FD-'+Date.now(),faculty:person.name,department:person.department,category:devForm.category,title:devForm.title.trim(),organiser:devForm.organiser,startDate:devForm.startDate,endDate:devForm.endDate,hours:Math.max(0,Number(devForm.hours)||0),status:'Submitted',certificateName:fileName,certificateData:fileData};saveDev([row,...development]);setDevForm({...devForm,title:'',organiser:''});setCertificate(null);setMessage('Faculty development activity submitted and saved locally.');});};
  const addResearch=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=facultyFor(researchForm.faculty);if(!person||!researchForm.title.trim()){setMessage('Enter a research title and faculty member.');return;}const row:ResearchRecord={id:'RS-'+Date.now(),faculty:person.name,department:person.department,kind:researchForm.kind,title:researchForm.title.trim(),venue:researchForm.venue,year:researchForm.year,doi:researchForm.doi,status:'Submitted'};saveResearch([row,...research]);setResearchForm({...researchForm,title:'',venue:'',doi:''});setMessage('Research record submitted.');};
- const addEvidence=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=facultyFor(evidenceForm.faculty);if(!person||!evidenceForm.title.trim()){setMessage('Enter an evidence title and faculty member.');return;}readFile(evidenceFile,(fileName,fileData)=>{const row:IQACEvidence={id:'IQ-'+Date.now(),faculty:person.name,department:person.department,criterion:evidenceForm.criterion,title:evidenceForm.title.trim(),description:evidenceForm.description,fileName, fileData,submitted:new Date().toISOString().slice(0,10),status:'Pending'};saveEvidence([row,...evidence]);setEvidenceForm({...evidenceForm,title:'',description:''});setEvidenceFile(null);setMessage('Evidence submitted to the IQAC verification queue.');});};
+ const addEvidence=(e:FormEvent<HTMLFormElement>)=>{e.preventDefault();const person=facultyFor(evidenceForm.faculty);if(!person||!evidenceForm.title.trim()){setMessage('Enter an evidence title and faculty member.');return;}readFile(evidenceFile,(fileName,fileData)=>{const row:IQACEvidence={id:'IQ-'+Date.now(),faculty:person.name,department:person.department,criterion:evidenceForm.criterion,title:evidenceForm.title.trim(),description:evidenceForm.description,fileName, fileData,submitted:new Date().toISOString().slice(0,10),status:'Pending'};saveEvidence([row,...evidence]);setEvidenceForm({...evidenceForm,title:'',description:''});setEvidenceFile(null);setMessage('Evidence submitted to the accreditation review queue.');});};
  const verifyEvidence=(id:string,status:'Verified'|'Rejected')=>{if(!canVerify)return;const row=evidence.find(x=>x.id===id);if(!row||row.status!=='Pending')return;saveEvidence(evidence.map(x=>x.id===id?{...x,status,verifiedBy:role}:x));setMessage('Evidence '+status.toLowerCase()+'.');};
  const verifyDevelopment=(id:string,status:'Verified'|'Rejected')=>{if(!canVerify)return;saveDev(development.map(x=>x.id===id&&x.status==='Submitted'?{...x,status}:x));setMessage('Development record '+status.toLowerCase()+'.');};
  const downloadFile=(name:string,data?:string)=>{if(!data){setMessage('This sample record contains a filename only; no file bytes were supplied.');return;}const a=document.createElement('a');a.href=data;a.download=name;a.click();};
- const title=page==='Faculty Development Records'?'Faculty Development Records':page==='Accreditation Criteria'?'Accreditation Criteria':page==='Evidence Repository'?'IQAC Evidence Repository':page==='Quality Reports'?'Quality Reports':page==='My Documents'?'My Professional Portfolio':'Faculty Development';
+ const title=page==='Faculty Development Records'?'Faculty Development Records':page==='Accreditation Criteria'?'Accreditation Criteria':page==='Evidence Repository'?'Accreditation Evidence Repository':page==='Quality Reports'?'Quality Reports':page==='My Documents'?'My Professional Portfolio':'Faculty Development';
  const criteria=['1.1 Curriculum Design and Development','2.3 Teaching-Learning Process','3.2 Innovation and Research','3.4 Extension Activities','4.1 Physical Facilities','5.1 Student Support','6.3 Faculty Empowerment'];
  return <section className="module-page">
   <div className="page-heading"><div><div className="eyebrow">FACULTY DEVELOPMENT & QUALITY ASSURANCE · {role.toUpperCase()}</div><h1>{title}</h1><p>Maintain professional development, research and accreditation evidence with a transparent review trail.</p></div></div>
   <div className="notice"><span className="notice-dot"/><div><b>Local demo records</b><small>Records are saved in this browser. New attachments up to 2 MB are stored locally; sample entries may show filenames without file content. Backend and shared institutional storage will be added later.</small></div></div>
   {message&&<div className="module-feedback" role="status">{message}</div>}
-  <div className="module-stats"><article className="kpi"><span>Development activities</span><strong>{development.filter(x=>!isFaculty||x.faculty===ownName).length}</strong><small>FDPs, workshops, conferences and training</small></article><article className="kpi"><span>Research records</span><strong>{visibleResearch.length}</strong><small>Publications and scholarly work</small></article><article className="kpi"><span>Pending IQAC evidence</span><strong>{evidence.filter(x=>x.status==='Pending').length}</strong><small>Awaiting verification</small></article></div>
-  {!isIqac&&<div className="module-columns"><article className="surface module-form-card"><div className="panel-heading"><div><h3>Add development activity</h3><p>Record FDP, workshop, conference or training participation.</p></div><Award size={18}/></div><form className="module-form" onSubmit={addDevelopment}>
+  <div className="module-stats"><article className="kpi"><span>Development activities</span><strong>{development.filter(x=>!isFaculty||x.faculty===ownName).length}</strong><small>FDPs, workshops, conferences and training</small></article><article className="kpi"><span>Research records</span><strong>{visibleResearch.length}</strong><small>Publications and scholarly work</small></article><article className="kpi"><span>Pending accreditation evidence</span><strong>{evidence.filter(x=>x.status==='Pending').length}</strong><small>Awaiting verification</small></article></div>
+  <div className="module-columns"><article className="surface module-form-card"><div className="panel-heading"><div><h3>Add development activity</h3><p>Record FDP, workshop, conference or training participation.</p></div><Award size={18}/></div><form className="module-form" onSubmit={addDevelopment}>
    <label>Faculty member<select value={devForm.faculty} onChange={e=>setDevForm({...devForm,faculty:e.target.value})}>{faculty.filter(f=>!isFaculty||f.name===ownName).map(f=><option key={f.id}>{f.name}</option>)}</select></label>
    <label>Activity type<select value={devForm.category} onChange={e=>setDevForm({...devForm,category:e.target.value as DevelopmentRecord['category']})}>{['FDP','Workshop','Conference','Training'].map(x=><option key={x}>{x}</option>)}</select></label>
    <label>Activity title<input required value={devForm.title} onChange={e=>setDevForm({...devForm,title:e.target.value})} placeholder="Programme / activity name"/></label>
@@ -458,7 +436,7 @@ function FacultyDevelopmentModule({page,role}:{page:string;role:Role}) {
    <div className="table-wrap"><table><thead><tr><th>FACULTY / DEPARTMENT</th><th>ACTIVITY</th><th>ORGANISER / DATES</th><th>HOURS</th><th>CERTIFICATE</th><th>STATUS / REVIEW</th></tr></thead><tbody>{visibleDev.map(x=><tr key={x.id}><td><b>{x.faculty}</b><small className="cell-subtitle">{x.department}</small></td><td>{x.title}<small className="cell-subtitle">{x.category}</small></td><td>{x.organiser||'—'}<small className="cell-subtitle">{x.startDate} to {x.endDate}</small></td><td>{x.hours}</td><td>{x.certificateName?<button className="secondary small" onClick={()=>downloadFile(x.certificateName,x.certificateData)}>Open file</button>:'—'}</td><td><span className={'status '+(x.status==='Verified'?'green':x.status==='Rejected'?'amber':'blue')}>{x.status}</span>{canVerify&&x.status==='Submitted'&&<div className="table-actions"><button className="secondary small" onClick={()=>verifyDevelopment(x.id,'Verified')}>Verify</button><button className="secondary small" onClick={()=>verifyDevelopment(x.id,'Rejected')}>Reject</button></div>}</td></tr>)}{!visibleDev.length&&<tr><td colSpan={6} className="empty-state">No development records found.</td></tr>}</tbody></table></div>
   </article>
   <article className="surface"><div className="module-toolbar"><div><h3>Research and publications</h3><p>{visibleResearch.length} matching scholarly records.</p></div></div><div className="table-wrap"><table><thead><tr><th>FACULTY</th><th>TYPE / TITLE</th><th>VENUE</th><th>YEAR</th><th>DOI / REFERENCE</th><th>STATUS</th></tr></thead><tbody>{visibleResearch.map(x=><tr key={x.id}><td><b>{x.faculty}</b><small className="cell-subtitle">{x.department}</small></td><td>{x.title}<small className="cell-subtitle">{x.kind}</small></td><td>{x.venue||'—'}</td><td>{x.year}</td><td>{x.doi||'—'}</td><td><span className={'status '+(x.status==='Verified'?'green':x.status==='Rejected'?'amber':'blue')}>{x.status}</span></td></tr>)}{!visibleResearch.length&&<tr><td colSpan={6} className="empty-state">No research records found.</td></tr>}</tbody></table></div></article>
-  <article className="surface"><div className="module-toolbar"><div><h3>IQAC evidence repository</h3><p>{visibleEvidence.length} matching evidence records · Only authorised roles can verify or reject.</p></div></div><div className="table-wrap"><table><thead><tr><th>EVIDENCE / OWNER</th><th>CRITERION</th><th>SUBMITTED</th><th>ATTACHMENT</th><th>STATUS / VERIFICATION</th></tr></thead><tbody>{visibleEvidence.map(x=><tr key={x.id}><td><b>{x.title}</b><small className="cell-subtitle">{x.faculty} · {x.department}</small></td><td>{x.criterion}<small className="cell-subtitle">{x.description}</small></td><td>{x.submitted}</td><td>{x.fileName?<button className="secondary small" onClick={()=>downloadFile(x.fileName,x.fileData)}>Open file</button>:'—'}</td><td><span className={'status '+(x.status==='Verified'?'green':x.status==='Rejected'?'amber':'blue')}>{x.status}</span>{x.verifiedBy&&<small className="cell-subtitle">By {x.verifiedBy}</small>}{canVerify&&x.status==='Pending'&&<div className="table-actions"><button className="secondary small" onClick={()=>verifyEvidence(x.id,'Verified')}>Verify</button><button className="secondary small" onClick={()=>verifyEvidence(x.id,'Rejected')}>Reject</button></div>}</td></tr>)}{!visibleEvidence.length&&<tr><td colSpan={5} className="empty-state">No IQAC evidence found.</td></tr>}</tbody></table></div></article>
+  <article className="surface"><div className="module-toolbar"><div><h3>Accreditation evidence repository</h3><p>{visibleEvidence.length} matching evidence records · Administrator and Principal can verify or reject.</p></div></div><div className="table-wrap"><table><thead><tr><th>EVIDENCE / OWNER</th><th>CRITERION</th><th>SUBMITTED</th><th>ATTACHMENT</th><th>STATUS / VERIFICATION</th></tr></thead><tbody>{visibleEvidence.map(x=><tr key={x.id}><td><b>{x.title}</b><small className="cell-subtitle">{x.faculty} · {x.department}</small></td><td>{x.criterion}<small className="cell-subtitle">{x.description}</small></td><td>{x.submitted}</td><td>{x.fileName?<button className="secondary small" onClick={()=>downloadFile(x.fileName,x.fileData)}>Open file</button>:'—'}</td><td><span className={'status '+(x.status==='Verified'?'green':x.status==='Rejected'?'amber':'blue')}>{x.status}</span>{x.verifiedBy&&<small className="cell-subtitle">By {x.verifiedBy}</small>}{canVerify&&x.status==='Pending'&&<div className="table-actions"><button className="secondary small" onClick={()=>verifyEvidence(x.id,'Verified')}>Verify</button><button className="secondary small" onClick={()=>verifyEvidence(x.id,'Rejected')}>Reject</button></div>}</td></tr>)}{!visibleEvidence.length&&<tr><td colSpan={5} className="empty-state">No Accreditation evidence found.</td></tr>}</tbody></table></div></article>
   <article className="surface"><div className="panel-heading"><div><h3>Department development summary</h3><p>Counts from local portfolio records.</p></div><ChartNoAxesCombined size={18}/></div><div className="table-wrap"><table><thead><tr><th>DEPARTMENT</th><th>ACTIVITIES</th><th>RESEARCH</th><th>VERIFIED EVIDENCE</th><th>PENDING EVIDENCE</th></tr></thead><tbody>{Array.from(new Set(faculty.map(f=>f.department))).map(dept=><tr key={dept}><td><b>{dept}</b></td><td>{development.filter(x=>x.department===dept).length}</td><td>{research.filter(x=>x.department===dept).length}</td><td>{evidence.filter(x=>x.department===dept&&x.status==='Verified').length}</td><td>{evidence.filter(x=>x.department===dept&&x.status==='Pending').length}</td></tr>)}</tbody></table></div></article>
  </section>;
 }
@@ -485,7 +463,7 @@ export default function App() {
   const [rememberDevice,setRememberDevice]=useState(true);
   const config=dashboards[role];
   const nav=workspaces[role];
-  const isManagementPage=['Faculty Directory','Department Faculty','Faculty Records','Departments','Academic Structure'].includes(page);
+  const isManagementPage=['Faculty Directory','Department Faculty','Departments','Academic Structure'].includes(page);
   const isWorkloadTimetablePage=['Workload Management','Workload Allocation','My Workload','Timetable','My Timetable'].includes(page);
    const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const isDevelopmentPage=['Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents'].includes(page);
@@ -554,9 +532,9 @@ export default function App() {
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
         {isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
-        <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='IQAC Coordinator'?'Quality Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
+        <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
-        <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='IQAC Coordinator'?'Quality assurance snapshot':role==='HR / Office'?'Faculty services snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
+        <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
         <div className="kpi-grid">{config.metrics.map((metric,i)=>{const Icon=metric.icon;return <article className="kpi" key={metric.label}><div className="kpi-top"><span>{metric.label}</span><div className="kpi-icon"><Icon size={18}/></div></div><strong>{metric.value}</strong><small>{metric.note}</small><div className="kpi-line"><span style={{width:[78,100,67,42][i]+'%'}}/></div></article>})}</div>
         <div className="quick-actions">{config.actions.map(action=>{const Icon=action.icon;return <button className="quick-action" key={action.label} onClick={()=>go(action.target)}><span><Icon size={17}/></span><b>{action.label}</b><span className="quick-arrow">→</span></button>})}</div>
         <div className="content-grid">
