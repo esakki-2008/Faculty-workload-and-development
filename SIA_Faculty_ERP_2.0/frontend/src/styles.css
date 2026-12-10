@@ -135,3 +135,14 @@
 .table-actions select{max-width:115px;height:28px;padding:0 5px;border:1px solid var(--line);border-radius:6px;background:var(--surface2);color:var(--text);font-size:9px}
 @media(max-width:760px){.timetable-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.timetable-form{grid-template-columns:1fr}.inline-approval{align-items:stretch;flex-direction:column}.inline-approval label,.inline-approval input{width:100%}}
+
+
+/* Batch 4: leave, attendance and approval workflows */
+.module-form textarea{min-height:82px;resize:vertical;width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--surface2);color:var(--text);outline:0;font:500 10px 'DM Sans'}
+.module-form textarea:focus{border-color:var(--teal);box-shadow:0 0 0 3px #159ba415}
+.module-form .span-two{grid-column:1/-1}
+.toolbar-filters{display:flex;align-items:center;gap:8px;min-width:0}
+.toolbar-filters>select{height:34px;border:1px solid var(--line);border-radius:8px;padding:0 9px;background:var(--surface2);color:var(--text);font-size:10px}
+.attendance-form{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.toolbar-filters{width:100%;flex-direction:column;align-items:stretch}.toolbar-filters>select,.toolbar-filters .module-search{width:100%}.attendance-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.attendance-form{grid-template-columns:1fr}.module-form .span-two{grid-column:auto}}
