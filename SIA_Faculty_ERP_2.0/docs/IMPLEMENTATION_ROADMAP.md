@@ -7,11 +7,10 @@ Complete College ERP focused on faculty and academic administration. No AI autom
 ## Roles
 
 - Administrator: institution configuration, users, departments, academic structure and system-wide reporting.
-- Principal: institution-wide oversight, approvals and management reports.
-- HOD: department faculty, workload, timetable, leave and department reports.
-- Faculty: own timetable, workload, leave, teaching register and development portfolio.
-- IQAC Coordinator: accreditation criteria, evidence collection, verification and reports.
-- HR / Office: faculty service records, qualifications, documents and leave administration.
+- Principal: institution-wide academic oversight, approvals, accreditation evidence verification and management reports.
+- Chairman: governance-level institutional oversight, strategic performance and institution-wide reports; read-only access to operational records.
+- HOD: department faculty, workload, timetable, leave, development records and department-level evidence review.
+- Faculty: own timetable, workload, leave, teaching register, development portfolio and evidence submissions.
 
 ## Delivery phases
 
@@ -19,8 +18,8 @@ Complete College ERP focused on faculty and academic administration. No AI autom
 2. Secure identity and database: PostgreSQL, migrations, password hashing, JWT sessions, server-side RBAC and audit events.
 3. Core college setup: departments, faculty, designations, academic years, semesters, courses, subjects and rooms.
 4. Academic operations: workload allocation, timetable, teaching register, attendance, substitutions and conflict checks.
-5. HR and faculty services: leave, service records, documents and faculty development.
-6. IQAC / NAAC: criteria, evidence, verification status and report exports.
+5. Faculty services: leave, service records, documents and faculty development.
+6. Accreditation and quality assurance: criteria, evidence, verification status and report exports.
 7. Institutional analytics and reports: transparent, filterable dashboards and CSV/PDF exports.
 8. ERP assistant chatbot: permission-filtered read-only tools, grounded answers, citations to ERP records and safe fallback when data is unavailable.
 9. QA and handover: automated tests, role-by-role acceptance testing, backup/restore, documentation and GitHub synchronization. No deployment until explicitly requested.
