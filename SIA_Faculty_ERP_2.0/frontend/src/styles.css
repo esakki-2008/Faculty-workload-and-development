@@ -78,3 +78,40 @@
   .workspace-identity{margin-top:16px}
   .sidebar .side-label{margin-top:17px}
 }
+
+
+/* Batch 2: faculty, departments and academic structure */
+.module-page{display:grid;gap:16px}
+.module-page .page-heading{margin-bottom:0}
+.module-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.module-stats .kpi{min-height:100px}
+.module-stats .kpi>span{font-size:10px;color:var(--muted);font-weight:600}
+.module-stats .kpi strong{font-size:25px;margin-top:8px}
+.module-feedback{padding:10px 13px;border:1px solid #2e9b7940;background:#2e9b7912;border-radius:8px;color:var(--teal);font-size:10px}
+.module-form-card{padding:17px}
+.module-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.module-form label,.academic-controls label{display:grid;gap:6px;color:var(--muted);font-size:9px;font-weight:700}
+.module-form input,.module-form select,.academic-controls select{height:38px;min-width:0;width:100%;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--surface2);color:var(--text);outline:0;font:500 10px 'DM Sans'}
+.module-form input:focus,.module-form select:focus,.academic-controls select:focus{border-color:var(--teal);box-shadow:0 0 0 3px #159ba415}
+.form-actions{display:flex;justify-content:flex-end;align-items:end;gap:8px}
+.module-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.module-toolbar h3,.academic-controls h3{font:700 13px Manrope;margin:0 0 4px}
+.module-toolbar p,.academic-controls p{font-size:9px;color:var(--muted);margin:0}
+.module-search{height:34px;width:min(290px,48%);display:flex;align-items:center;gap:8px;padding:0 10px;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
+.module-search input{width:100%;border:0;outline:0;background:transparent;color:var(--text);font-size:10px}
+.module-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:14px;align-items:start}
+.module-form.one-column{grid-template-columns:1fr}
+.module-form.one-column .primary{justify-self:start}
+.department-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.department-card{display:flex;gap:11px;padding:13px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);min-width:0}
+.department-icon{height:34px;width:34px;flex:none;border-radius:9px;background:var(--tealbg);color:var(--teal);display:grid;place-items:center}
+.department-card>div:last-child{min-width:0}
+.department-card b,.department-card small{display:block}
+.department-card b{font-size:10px;line-height:1.4}
+.department-card small{font-size:8px;color:var(--muted);margin-top:5px;overflow-wrap:anywhere}
+.academic-controls{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.academic-controls>div{flex:1;min-width:190px}
+.academic-controls label{min-width:145px}
+.academic-controls select{margin-top:1px}
+@media(max-width:900px){.module-columns{grid-template-columns:1fr}}
+@media(max-width:620px){.module-stats{grid-template-columns:1fr 1fr}.module-form{grid-template-columns:1fr}.department-cards{grid-template-columns:1fr}.module-toolbar{align-items:flex-start;flex-direction:column}.module-search{width:100%}.academic-controls{align-items:stretch;flex-direction:column}.academic-controls label{width:100%}}
