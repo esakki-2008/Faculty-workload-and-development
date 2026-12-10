@@ -18,7 +18,7 @@ type DashboardConfig = {
   actions: {label:string;icon:typeof ClipboardList;target:string}[];
 };
 const workspaces: Record<Role,string[]> = {
-  Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Reports','System Settings'],
+  Administrator: ['Overview','Faculty Directory','Departments','Academic Structure','Workload Management','Timetable','Leave & Attendance','Approvals','Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents','Reports','System Settings'],
   Principal: ['Overview','Institutional Overview','Department Performance','Approvals','Faculty Development','Reports'],
   HOD: ['Overview','Department Faculty','Workload Allocation','Timetable','Leave Requests','Teaching Register','Department Reports'],
   Faculty: ['Overview','My Timetable','My Workload','Teaching Register','Leave & Attendance','Faculty Development','My Documents'],
