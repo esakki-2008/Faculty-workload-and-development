@@ -154,6 +154,97 @@ const dashboards: Record<Role,DashboardConfig> = {
   }
 };
 const allIcons=[LayoutDashboard,Users,Building2,BookOpen,ClipboardList,CalendarDays,Activity,CheckCircle2,FileText,Settings];
+
+
+type FacultyRecord = { id:string; name:string; email:string; department:string; designation:string; status:'Active'|'On leave'|'Inactive' };
+type DepartmentRecord = { id:string; name:string; hod:string; description:string };
+type SubjectRecord = { code:string; name:string; program:string; semester:string; credits:string; type:'Theory'|'Practical'|'Tutorial' };
+const initialFaculty:FacultyRecord[] = [
+  {id:'SIA-014',name:'Dr. Meera Shah',email:'meera.shah@thesiacollege.com',department:'Information Technology',designation:'Associate Professor',status:'Active'},
+  {id:'SIA-018',name:'Prof. Karan Joshi',email:'karan.joshi@thesiacollege.com',department:'Information Technology',designation:'Assistant Professor',status:'Active'},
+  {id:'SIA-026',name:'Ms. Priya Nair',email:'priya.nair@thesiacollege.com',department:'Information Technology',designation:'Assistant Professor',status:'On leave'},
+  {id:'SIA-033',name:'Mr. Sameer Khan',email:'sameer.khan@thesiacollege.com',department:'Computer Science',designation:'Assistant Professor',status:'Active'},
+  {id:'SIA-041',name:'Dr. Neha Kulkarni',email:'neha.kulkarni@thesiacollege.com',department:'Commerce',designation:'Associate Professor',status:'Active'}
+];
+const initialDepartments:DepartmentRecord[] = [
+  {id:'DEP-01',name:'Information Technology',hod:'Dr. Meera Shah',description:'B.Sc. Information Technology'},
+  {id:'DEP-02',name:'Computer Science',hod:'Mr. Sameer Khan',description:'Computer science programmes'},
+  {id:'DEP-03',name:'Commerce',hod:'Dr. Neha Kulkarni',description:'Commerce programmes'},
+  {id:'DEP-04',name:'Management Studies',hod:'To be assigned',description:'Management programmes'}
+];
+const initialSubjects:SubjectRecord[] = [
+  {code:'IT-301',name:'Database Management Systems',program:'B.Sc. IT',semester:'Semester 3',credits:'4',type:'Theory'},
+  {code:'IT-302',name:'Web Technologies',program:'B.Sc. IT',semester:'Semester 3',credits:'3',type:'Practical'},
+  {code:'IT-401',name:'Software Engineering',program:'B.Sc. IT',semester:'Semester 4',credits:'4',type:'Theory'},
+  {code:'CS-201',name:'Programming Fundamentals',program:'B.Sc. CS',semester:'Semester 2',credits:'4',type:'Theory'}
+];
+function readDemo<T,>(key:string,fallback:T):T {
+  try { const value=localStorage.getItem(key); return value?JSON.parse(value) as T:fallback; } catch { return fallback; }
+}
+function ManagementModule({page,role}:{page:string;role:Role}) {
+  const [faculty,setFaculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
+  const [departments,setDepartments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
+  const [subjects,setSubjects]=useState<SubjectRecord[]>(()=>readDemo('sia-subjects',initialSubjects));
+  const [search,setSearch]=useState('');
+  const [editing,setEditing]=useState<string|null>(null);
+  const [showFacultyForm,setShowFacultyForm]=useState(false);
+  const [facultyForm,setFacultyForm]=useState({name:'',email:'',department:'Information Technology',designation:'Assistant Professor',status:'Active' as FacultyRecord['status']});
+  const [departmentForm,setDepartmentForm]=useState({name:'',hod:'',description:''});
+  const [subjectForm,setSubjectForm]=useState({code:'',name:'',program:'B.Sc. IT',semester:'Semester 1',credits:'3',type:'Theory' as SubjectRecord['type']});
+  const [academicYear,setAcademicYear]=useState('2026–27');
+  const [semester,setSemester]=useState('Semester 1');
+  const [message,setMessage]=useState('');
+  const persistFaculty=(items:FacultyRecord[])=>{setFaculty(items);localStorage.setItem('sia-faculty-records',JSON.stringify(items));};
+  const persistDepartments=(items:DepartmentRecord[])=>{setDepartments(items);localStorage.setItem('sia-departments',JSON.stringify(items));};
+  const persistSubjects=(items:SubjectRecord[])=>{setSubjects(items);localStorage.setItem('sia-subjects',JSON.stringify(items));};
+  const filteredFaculty=faculty.filter(f=>(f.name+' '+f.id+' '+f.department+' '+f.designation).toLowerCase().includes(search.toLowerCase()));
+  const isFacultyPage=page==='Faculty Directory'||page==='Department Faculty'||page==='Faculty Records';
+  const isDepartmentPage=page==='Departments';
+  const isAcademicPage=page==='Academic Structure';
+  const title=isFacultyPage?(role==='HOD'?'Department Faculty':'Faculty Directory'):isDepartmentPage?'Departments':'Academic Structure';
+  const subtitle=isFacultyPage?'Maintain faculty profiles, department assignments and employment status.':isDepartmentPage?'Organise departments and their Heads of Department.':'Configure academic years, semesters, programmes and subjects.';
+  const saveFaculty=(e:FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();
+    if(!facultyForm.name.trim()||!facultyForm.email.trim())return;
+    const record:FacultyRecord={id:editing||'SIA-'+String(Date.now()).slice(-5),...facultyForm};
+    persistFaculty(editing?faculty.map(f=>f.id===editing?record:f):[record,...faculty]);
+    setEditing(null);setShowFacultyForm(false);setFacultyForm({name:'',email:'',department:departments[0]?.name||'Information Technology',designation:'Assistant Professor',status:'Active'});setMessage('Faculty record saved in this browser.');
+  };
+  const editFaculty=(f:FacultyRecord)=>{setEditing(f.id);setFacultyForm({name:f.name,email:f.email,department:f.department,designation:f.designation,status:f.status});setShowFacultyForm(true);setMessage('Editing '+f.id);};
+  const saveDepartment=(e:FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();if(!departmentForm.name.trim())return;
+    persistDepartments([{id:'DEP-'+String(Date.now()).slice(-4),...departmentForm},...departments]);
+    setDepartmentForm({name:'',hod:'',description:''});setMessage('Department added in this browser.');
+  };
+  const saveSubject=(e:FormEvent<HTMLFormElement>)=>{
+    e.preventDefault();if(!subjectForm.code.trim()||!subjectForm.name.trim())return;
+    persistSubjects([subjectForm,...subjects.filter(s=>s.code!==subjectForm.code)]);setSubjectForm({...subjectForm,code:'',name:''});setMessage('Subject saved in this browser.');
+  };
+  return <section className="module-page">
+    <div className="page-heading"><div><div className="eyebrow">ACADEMIC ADMINISTRATION · {role.toUpperCase()}</div><h1>{title}</h1><p>{subtitle}</p></div>{isFacultyPage&&<button className="primary" onClick={()=>{setEditing(null);setFacultyForm({name:'',email:'',department:departments[0]?.name||'Information Technology',designation:'Assistant Professor',status:'Active'});setShowFacultyForm(v=>!v)}}><Users size={15}/> Add faculty</button>}</div>
+    <div className="notice"><span className="notice-dot"/><div><b>Local demo data</b><small>Changes are saved in this browser only. Secure multi-user storage will be connected during the backend phase.</small></div></div>
+    {message&&<div className="module-feedback" role="status">{message}</div>}
+    {isFacultyPage&&<>
+      <div className="module-stats"><article className="kpi"><span>Total faculty</span><strong>{faculty.length}</strong><small>Profiles in this demo</small></article><article className="kpi"><span>Active</span><strong>{faculty.filter(f=>f.status==='Active').length}</strong><small>Currently active</small></article><article className="kpi"><span>Departments</span><strong>{new Set(faculty.map(f=>f.department)).size}</strong><small>With faculty records</small></article></div>
+      {showFacultyForm&&<article className="surface module-form-card"><div className="panel-heading"><div><h3>{editing?'Edit faculty profile':'Add faculty profile'}</h3><p>Enter the staff member's basic institutional details.</p></div><button className="icon-btn" onClick={()=>setShowFacultyForm(false)} aria-label="Close form"><X size={16}/></button></div><form className="module-form" onSubmit={saveFaculty}>
+        <label>Full name<input required value={facultyForm.name} onChange={e=>setFacultyForm({...facultyForm,name:e.target.value})} placeholder="e.g. Dr. Asha Patil"/></label>
+        <label>College email<input required type="email" value={facultyForm.email} onChange={e=>setFacultyForm({...facultyForm,email:e.target.value})} placeholder="name@thesiacollege.com"/></label>
+        <label>Department<select value={facultyForm.department} onChange={e=>setFacultyForm({...facultyForm,department:e.target.value})}>{departments.map(d=><option key={d.id}>{d.name}</option>)}</select></label>
+        <label>Designation<select value={facultyForm.designation} onChange={e=>setFacultyForm({...facultyForm,designation:e.target.value})}>{['Assistant Professor','Associate Professor','Professor','Visiting Faculty','Librarian'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <label>Status<select value={facultyForm.status} onChange={e=>setFacultyForm({...facultyForm,status:e.target.value as FacultyRecord['status']})}>{['Active','On leave','Inactive'].map(x=><option key={x}>{x}</option>)}</select></label>
+        <div className="form-actions"><button type="button" className="secondary" onClick={()=>{setShowFacultyForm(false);setEditing(null)}}>Cancel</button><button className="primary" type="submit">Save faculty</button></div>
+      </form></article>}
+      <article className="surface"><div className="module-toolbar"><div><h3>Faculty members</h3><p>{filteredFaculty.length} matching records</p></div><label className="module-search"><Search size={15}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, ID or department"/></label></div><div className="table-wrap"><table><thead><tr><th>FACULTY</th><th>DEPARTMENT</th><th>DESIGNATION</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>{filteredFaculty.map(f=><tr key={f.id}><td><b>{f.name}</b><small className="cell-subtitle">{f.id} · {f.email}</small></td><td>{f.department}</td><td>{f.designation}</td><td><span className={'status '+(f.status==='Active'?'green':f.status==='On leave'?'amber':'blue')}>{f.status}</span></td><td><button className="secondary small" onClick={()=>editFaculty(f)}>Edit</button></td></tr>)}</tbody></table></div></article>
+    </>}
+    {isDepartmentPage&&<div className="module-columns"><article className="surface"><div className="panel-heading"><div><h3>Department directory</h3><p>{departments.length} departments configured</p></div><Building2 size={18}/></div><div className="department-cards">{departments.map(d=><div className="department-card" key={d.id}><div className="department-icon"><Building2 size={18}/></div><div><b>{d.name}</b><small>{d.description||'Academic department'}</small><small>HOD: {d.hod||'Not assigned'}</small><small>{faculty.filter(f=>f.department===d.name).length} faculty records</small></div></div>)}</div></article><article className="surface"><div className="panel-heading"><div><h3>Create department</h3><p>Add a department to the academic directory.</p></div></div><form className="module-form one-column" onSubmit={saveDepartment}><label>Department name<input required value={departmentForm.name} onChange={e=>setDepartmentForm({...departmentForm,name:e.target.value})} placeholder="e.g. Mathematics"/></label><label>Head of Department<input value={departmentForm.hod} onChange={e=>setDepartmentForm({...departmentForm,hod:e.target.value})} placeholder="HOD name"/></label><label>Programme / description<input value={departmentForm.description} onChange={e=>setDepartmentForm({...departmentForm,description:e.target.value})} placeholder="Department programmes"/></label><button className="primary" type="submit">Add department</button></form></article></div>}
+    {isAcademicPage&&<>
+      <article className="surface academic-controls"><div><div className="eyebrow">ACADEMIC CALENDAR</div><h3>Academic session setup</h3><p>Choose the session and semester to view its subject structure.</p></div><label>Academic year<select value={academicYear} onChange={e=>setAcademicYear(e.target.value)}>{['2025–26','2026–27','2027–28'].map(y=><option key={y}>{y}</option>)}</select></label><label>Semester<select value={semester} onChange={e=>setSemester(e.target.value)}>{Array.from({length:6},(_,i)=>'Semester '+(i+1)).map(s=><option key={s}>{s}</option>)}</select></label></article>
+      <div className="module-stats"><article className="kpi"><span>Programmes</span><strong>02</strong><small>B.Sc. IT and B.Sc. CS demo</small></article><article className="kpi"><span>Subjects</span><strong>{subjects.length}</strong><small>Configured subject records</small></article><article className="kpi"><span>Departments</span><strong>{departments.length}</strong><small>Academic units</small></article></div>
+      <div className="module-columns"><article className="surface"><div className="panel-heading"><div><h3>Subject catalogue</h3><p>{academicYear} · {semester}</p></div><BookOpen size={18}/></div><div className="table-wrap"><table><thead><tr><th>CODE / SUBJECT</th><th>PROGRAMME</th><th>CREDITS</th><th>TYPE</th></tr></thead><tbody>{subjects.filter(s=>s.semester===semester).map(s=><tr key={s.code}><td><b>{s.name}</b><small className="cell-subtitle">{s.code}</small></td><td>{s.program}</td><td>{s.credits}</td><td>{s.type}</td></tr>)}{!subjects.some(s=>s.semester===semester)&&<tr><td colSpan={4} className="empty-state">No subjects configured for this semester yet.</td></tr>}</tbody></table></div></article><article className="surface"><div className="panel-heading"><div><h3>Add subject</h3><p>Configure a subject and its credit type.</p></div></div><form className="module-form one-column" onSubmit={saveSubject}><label>Subject code<input required value={subjectForm.code} onChange={e=>setSubjectForm({...subjectForm,code:e.target.value.toUpperCase()})} placeholder="IT-501"/></label><label>Subject name<input required value={subjectForm.name} onChange={e=>setSubjectForm({...subjectForm,name:e.target.value})} placeholder="Subject title"/></label><label>Programme<select value={subjectForm.program} onChange={e=>setSubjectForm({...subjectForm,program:e.target.value})}>{['B.Sc. IT','B.Sc. CS','B.Com','BMS'].map(x=><option key={x}>{x}</option>)}</select></label><label>Semester<select value={subjectForm.semester} onChange={e=>setSubjectForm({...subjectForm,semester:e.target.value})}>{Array.from({length:6},(_,i)=>'Semester '+(i+1)).map(x=><option key={x}>{x}</option>)}</select></label><label>Credits<input type="number" min="0" step="0.5" value={subjectForm.credits} onChange={e=>setSubjectForm({...subjectForm,credits:e.target.value})}/></label><label>Subject type<select value={subjectForm.type} onChange={e=>setSubjectForm({...subjectForm,type:e.target.value as SubjectRecord['type']})}>{['Theory','Practical','Tutorial'].map(x=><option key={x}>{x}</option>)}</select></label><button className="primary" type="submit">Save subject</button></form></article></div>
+    </>}
+  </section>;
+}
+
 export default function App() {
   const [role,setRole]=useState<Role>('Administrator');
   const [page,setPage]=useState('Overview');
@@ -168,6 +259,7 @@ export default function App() {
   const [rememberDevice,setRememberDevice]=useState(true);
   const config=dashboards[role];
   const nav=workspaces[role];
+  const isManagementPage=['Faculty Directory','Department Faculty','Faculty Records','Departments','Academic Structure'].includes(page);
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -230,6 +322,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
+        {isManagementPage?<ManagementModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Principal'?'Reports':role==='IQAC Coordinator'?'Quality Reports':role==='Faculty'?'My Documents':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='IQAC Coordinator'?'Quality assurance snapshot':role==='HR / Office'?'Faculty services snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
@@ -241,6 +334,7 @@ export default function App() {
         </div>
         <article className="surface table-panel"><div className="panel-heading"><div><h3>{config.tableTitle}</h3><p>{config.tableSubtitle}</p></div><button className="secondary small" onClick={()=>go(nav[1]||'Overview')}>Open module</button></div><div className="table-wrap"><table><thead><tr><th>{config.columns[0].toUpperCase()}</th>{config.columns.slice(1).map(c=><th key={c}>{c.toUpperCase()}</th>)}<th>STATUS</th></tr></thead><tbody>{filteredRows.map(row=><tr key={row.primary}><td><b>{row.primary}</b><small className="cell-subtitle">{row.secondary}</small></td>{row.values.map((value,i)=><td key={i}>{value}</td>)}<td><span className={'status '+row.tone}>{row.status}</span></td></tr>)}{filteredRows.length===0&&<tr><td colSpan={config.columns.length+1} className="empty-state">No matching records found.</td></tr>}</tbody></table></div></article>
         <footer>© 2026 The S.I.A. College of Higher Education <span>SIA Faculty ERP 2.0 · Frontend preview</span></footer>
+        </>}
       </main>
     </section>
   </div>;
