@@ -593,6 +593,39 @@ function ERPassistantModule({role}:{role:Role}) {
 }
 
 
+function DepartmentPerformanceModule({role}:{role:Role}) {
+ const isChairman=role==='Chairman';
+ const departments=[
+  {name:'Information Technology',hod:'Dr. Meera Shah',faculty:18,assigned:312,completed:262,development:78,evidence:82,status:'On track'},
+  {name:'Computer Science',hod:'Mr. Sameer Khan',faculty:16,assigned:286,completed:217,development:64,evidence:70,status:'Review due'},
+  {name:'Commerce',hod:'Dr. Neha Kulkarni',faculty:14,assigned:241,completed:164,development:72,evidence:76,status:'On track'},
+  {name:'Management Studies',hod:'To be assigned',faculty:12,assigned:198,completed:117,development:55,evidence:58,status:'Report pending'}
+ ];
+ const [selected,setSelected]=useState('All departments');
+ const [metric,setMetric]=useState<'Teaching completion'|'FDP participation'|'Evidence readiness'>('Teaching completion');
+ const visible=departments.filter(d=>selected==='All departments'||d.name===selected);
+ const metricValue=(d:typeof departments[number])=>metric==='Teaching completion'?Math.round(d.completed/d.assigned*100):metric==='FDP participation'?d.development:d.evidence;
+ const average=Math.round(visible.reduce((sum,d)=>sum+metricValue(d),0)/(visible.length||1));
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">{isChairman?'GOVERNANCE · DEPARTMENT COMPARISON':'ACADEMIC LEADERSHIP · DEPARTMENT REVIEW'}</div><h1>Department Performance</h1><p>{isChairman?'Compare department-level indicators to support strategic oversight and governance discussions.':'Review department-level teaching progress, faculty development and accreditation evidence readiness.'}</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Illustrative demonstration data</b><small>All department figures and statuses are sample values for interface testing. They are not verified institutional performance results.</small></div></div>
+  <div className="kpi-grid">
+   {[{label:'Departments in view',value:String(visible.length).padStart(2,'0'),note:'Sample department records',icon:Building2},{label:'Average selected indicator',value:average+'%',note:metric,icon:ChartNoAxesCombined},{label:'Faculty represented',value:String(visible.reduce((sum,d)=>sum+d.faculty,0)),note:'Sample faculty count',icon:Users},{label:'Departments needing follow-up',value:String(visible.filter(d=>d.status!=='On track').length).padStart(2,'0'),note:'Based on sample status labels',icon:ClipboardCheck}].map(item=>{const Icon=item.icon;return <article className="kpi" key={item.label}><div className="kpi-top"><span>{item.label}</span><div className="kpi-icon"><Icon size={18}/></div></div><strong>{item.value}</strong><small>{item.note}</small><div className="kpi-line"><span style={{width:'68%'}}/></div></article>})}
+  </div>
+  <article className="surface" style={{marginBottom:20}}>
+   <div className="panel-heading"><div><h3>Performance comparison</h3><p>Choose an indicator and department scope to update the comparison.</p></div><ChartNoAxesCombined size={18}/></div>
+   <div style={{display:'flex',gap:12,flexWrap:'wrap',marginBottom:20}}>
+    <label className="auth-label">Indicator<select value={metric} onChange={e=>setMetric(e.target.value as typeof metric)}><option>Teaching completion</option><option>FDP participation</option><option>Evidence readiness</option></select></label>
+    <label className="auth-label">Department<select value={selected} onChange={e=>setSelected(e.target.value)}><option>All departments</option>{departments.map(d=><option key={d.name}>{d.name}</option>)}</select></label>
+   </div>
+   {visible.map(d=><div className="dept-row" key={d.name}><div><b>{d.name}</b><small>{d.faculty} sample faculty · {d.hod}</small></div><strong>{metricValue(d)}%</strong><div className="progress"><span style={{width:metricValue(d)+'%'}}/></div></div>)}
+  </article>
+  <article className="surface table-panel"><div className="panel-heading"><div><h3>Department performance register</h3><p>Teaching totals, faculty development and evidence indicators</p></div><span className="status blue">Sample</span></div><div className="table-wrap"><table><thead><tr><th>DEPARTMENT</th><th>HOD</th><th>FACULTY</th><th>TEACHING</th><th>FDP</th><th>EVIDENCE</th><th>STATUS</th></tr></thead><tbody>{visible.map(d=><tr key={d.name}><td><b>{d.name}</b></td><td>{d.hod}</td><td>{d.faculty}</td><td>{d.completed}/{d.assigned} hrs</td><td>{d.development}%</td><td>{d.evidence}%</td><td><span className={'status '+(d.status==='On track'?'green':d.status==='Review due'?'amber':'blue')}>{d.status}</span></td></tr>)}</tbody></table></div></article>
+  <div className="surface" style={{padding:20,marginTop:20}}><b>{isChairman?'Governance interpretation':'Principal review guidance'}</b><p style={{margin:'6px 0 0',fontSize:13,color:'var(--text-muted)',lineHeight:1.6}}>{isChairman?'Use comparisons to identify institution-wide patterns and request verified reports through the appropriate academic leadership channels. This view does not expose individual faculty records or operational approval controls.':'Use the department register to identify reporting gaps and coordinate follow-up with HODs. Confirm all figures against approved source records before making academic or staffing decisions.'}</p></div>
+ </section>;
+}
+
+
 function InstitutionalOverviewModule({role}:{role:Role}) {
  const isChairman=role==='Chairman';
  const departments=[
@@ -766,7 +799,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
