@@ -242,6 +242,7 @@ const initialTimetable:TimetableRecord[]=[
 function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
  const [work,setWork]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
  const [extraApprovalHours,setExtraApprovalHours]=useState<Record<string,string>>({});
+ const [extraApprovalHours,setExtraApprovalHours]=useState<Record<string,string>>({});
  const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
  const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
  const [departments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
