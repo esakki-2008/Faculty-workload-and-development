@@ -592,6 +592,50 @@ function ERPassistantModule({role}:{role:Role}) {
  </section>;
 }
 
+
+type TeachingEntry = { id:string; date:string; subject:string; className:string; topic:string; hours:string; status:'Draft'|'Submitted' };
+const teachingSeed:TeachingEntry[] = [
+ {id:'TR-DEMO-001',date:'2026-12-08',subject:'Database Management Systems',className:'SYBSc IT · Demo',topic:'Relational model',hours:'1',status:'Submitted'},
+ {id:'TR-DEMO-002',date:'2026-12-09',subject:'Web Technologies',className:'FYBSc IT · Demo',topic:'HTML forms',hours:'2',status:'Draft'}
+];
+function TeachingRegisterModule({role}:{role:Role}) {
+ const storageKey='sia-teaching-register';
+ const [entries,setEntries]=useState<TeachingEntry[]>(()=>readDemo(storageKey,teachingSeed));
+ const [date,setDate]=useState('2026-12-11');
+ const [subject,setSubject]=useState('');
+ const [className,setClassName]=useState('');
+ const [topic,setTopic]=useState('');
+ const [hours,setHours]=useState('1');
+ const [message,setMessage]=useState('');
+ const persist=(items:TeachingEntry[])=>{setEntries(items);try{localStorage.setItem(storageKey,JSON.stringify(items));}catch{setMessage('Could not save in this browser. Storage may be unavailable or full.');}};
+ const visible=role==='Faculty'?entries:entries;
+ const add=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();if(!subject.trim()||!className.trim()||!topic.trim()){setMessage('Complete subject, class and topic before saving.');return;}const item:TeachingEntry={id:'TR-'+Date.now(),date,subject:subject.trim(),className:className.trim(),topic:topic.trim(),hours,status:'Draft'};persist([item,...entries]);setSubject('');setClassName('');setTopic('');setHours('1');setMessage('Draft entry saved in this browser. Submit it when it is ready for review.');};
+ const updateStatus=(id:string,status:TeachingEntry['status'])=>{persist(entries.map(x=>x.id===id?{...x,status}:x));setMessage(status==='Submitted'?'Entry marked as submitted in this demo.':'Entry returned to draft.');};
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">ACADEMIC OPERATIONS · {role.toUpperCase()}</div><h1>Teaching Register</h1><p>Record teaching sessions, topics covered and teaching hours for review.</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Demonstration data only</b><small>Entries are stored in this browser. They are not official attendance or workload records and are not sent to the college.</small></div></div>
+  <article className="surface" style={{marginBottom:20}}>
+   <div className="panel-heading"><div><h3>New teaching entry</h3><p>Capture the session details while the official data workflow is being prepared.</p></div><ClipboardCheck size={18}/></div>
+   <form onSubmit={add} style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:14}}>
+    <label className="auth-label">Session date<input type="date" value={date} onChange={e=>setDate(e.target.value)} required/></label>
+    <label className="auth-label">Subject<input value={subject} onChange={e=>setSubject(e.target.value)} placeholder="Subject name" required/></label>
+    <label className="auth-label">Class / division<input value={className} onChange={e=>setClassName(e.target.value)} placeholder="e.g. FY class · Demo" required/></label>
+    <label className="auth-label">Topic covered<input value={topic} onChange={e=>setTopic(e.target.value)} placeholder="Topic or unit" required/></label>
+    <label className="auth-label">Teaching hours<select value={hours} onChange={e=>setHours(e.target.value)}><option value="1">1 hour</option><option value="2">2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
+    <div style={{display:'flex',alignItems:'end'}}><button className="primary" type="submit"><ClipboardCheck size={15}/> Save draft</button></div>
+   </form>
+   {message&&<p role="status" style={{marginTop:12,color:'var(--text-muted)'}}>{message}</p>}
+  </article>
+  <article className="surface table-panel">
+   <div className="panel-heading"><div><h3>{role==='Faculty'?'My teaching entries':'Department teaching register'}</h3><p>{visible.length} demonstration entries · Draft entries can be edited by adding a new entry; submission is simulated.</p></div><span className="status blue">Demo</span></div>
+   <div className="table-wrap"><table><thead><tr><th>DATE</th><th>SUBJECT / CLASS</th><th>TOPIC COVERED</th><th>HOURS</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody>
+    {visible.map(x=><tr key={x.id}><td>{x.date}</td><td><b>{x.subject}</b><small className="cell-subtitle">{x.className}</small></td><td>{x.topic}</td><td>{x.hours}</td><td><span className={'status '+(x.status==='Submitted'?'green':'amber')}>{x.status}</span></td><td>{x.status==='Draft'?<button className="secondary small" type="button" onClick={()=>updateStatus(x.id,'Submitted')}>Submit</button>:<span className="cell-subtitle">Submitted (demo)</span>}</td></tr>)}
+    {visible.length===0&&<tr><td colSpan={6} className="empty-state">No teaching entries yet. Add the first draft above.</td></tr>}
+   </tbody></table></div>
+  </article>
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -619,7 +663,7 @@ export default function App() {
    const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const isDevelopmentPage=['Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents'].includes(page);
   const isReportsPage=['Reports','Department Reports','My Reports'].includes(page);
-  const isAssistantPage=page==='ERP Assistant';
+  const isAssistantPage=page==='ERP Assistant';\n  const isTeachingRegisterPage=page==='Teaching Register';
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -684,7 +728,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
