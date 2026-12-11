@@ -748,6 +748,59 @@ function TeachingRegisterModule({role}:{role:Role}) {
  </section>;
 }
 
+
+function HelpSupportModule({role,onNavigate}:{role:Role;onNavigate:(page:string)=>void}) {
+ const guides:Record<Role,{title:string;description:string;steps:string[];target:string}[]> = {
+  Administrator:[
+   {title:'Add or update a faculty member',description:'Maintain faculty profiles and department details.',steps:['Open Faculty Directory.','Choose Add Faculty or Edit beside a record.','Enter the details and select Save.'],target:'Faculty Directory'},
+   {title:'Manage departments and subjects',description:'Keep the college structure organised.',steps:['Open Departments to add or update a department.','Open Academic Structure to manage programmes and subjects.','Check the details before saving.'],target:'Departments'},
+   {title:'Review pending requests',description:'Check requests that need an authorised decision.',steps:['Open Approvals.','Read the request and supporting details.','Choose the appropriate action only if you are authorised.'],target:'Approvals'}
+  ],
+  Principal:[
+   {title:'Review institutional performance',description:'See college-wide summaries and department progress.',steps:['Open Institutional Overview.','Review the department reporting snapshot.','Open Department Performance for comparisons.'],target:'Institutional Overview'},
+   {title:'Review approvals',description:'Find requests routed for Principal review.',steps:['Open Approvals.','Read the request details and previous actions.','Approve or reject only within your authority.'],target:'Approvals'},
+   {title:'Open reports',description:'View available academic and quality summaries.',steps:['Open Reports.','Choose the report you need.','Use the available export option.'],target:'Reports'}
+  ],
+  Chairman:[
+   {title:'View institutional overview',description:'Review high-level institutional information.',steps:['Open Institutional Overview.','Review the summary and priorities.','Use Department Performance for department-level comparisons.'],target:'Institutional Overview'},
+   {title:'Compare department performance',description:'Understand reporting progress across departments.',steps:['Open Department Performance.','Choose an indicator.','Select a department or compare the available results.'],target:'Department Performance'},
+   {title:'View reports',description:'Open the reports available to your workspace.',steps:['Open Reports.','Select the required report.','Download it if an export is available.'],target:'Reports'}
+  ],
+  HOD:[
+   {title:'View department faculty',description:'Find faculty members assigned to your department.',steps:['Open Department Faculty.','Use the search field to find a person.','Open the relevant record to review details.'],target:'Department Faculty'},
+   {title:'Manage workload and timetable',description:'Review teaching allocations and scheduled sessions.',steps:['Open Workload Allocation to review teaching assignments.','Open Timetable to view scheduled classes.','Check warnings before confirming changes.'],target:'Workload Allocation'},
+   {title:'Review leave requests',description:'Check department requests that need HOD attention.',steps:['Open Leave Requests.','Review dates and request details.','Take the action available to your role.'],target:'Leave Requests'}
+  ],
+  Faculty:[
+   {title:'Check your timetable and workload',description:'See your scheduled classes and assigned teaching hours.',steps:['Open My Timetable to see scheduled sessions.','Open My Workload to review assigned hours.','Contact your HOD if something looks incorrect.'],target:'My Timetable'},
+   {title:'Record a teaching session',description:'Add the topic and hours covered in a class.',steps:['Open Teaching Register.','Enter the session date, subject, class and topic.','Save the draft, then submit it when ready.'],target:'Teaching Register'},
+   {title:'Apply for leave',description:'Submit a leave request for review.',steps:['Open Leave & Attendance.','Choose the leave option and enter the required details.','Submit the request and check its status later.'],target:'Leave & Attendance'}
+  ]
+ };
+ const commonTips=['Use the menu on the left to open a module.','Fields marked as required must be completed before saving.','Use Search to find records; try a name, department or ID.','Read confirmation messages after saving or submitting.','If something looks wrong, stop and ask the authorised administrator before changing official information.'];
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">HELP CENTRE · {role.toUpperCase()} WORKSPACE</div><h1>Help & Support</h1><p>Simple, step-by-step instructions for common tasks. No technical knowledge is required.</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Getting started</b><small>Choose a task below. The Open module button takes you directly to the relevant page.</small></div></div>
+  <div className="section-title"><div><h2>Common tasks</h2><p>Instructions for the workspace you are using</p></div></div>
+  <div className="content-grid">
+   {guides[role].map((guide,i)=><article className="surface" key={guide.title}>
+    <div className="panel-heading"><div><h3>{guide.title}</h3><p>{guide.description}</p></div><span className="kpi-icon">{i+1}</span></div>
+    <ol style={{paddingLeft:20,margin:'4px 0 18px',color:'var(--text-muted)',fontSize:13,lineHeight:1.9}}>{guide.steps.map(step=><li key={step}>{step}</li>)}</ol>
+    <button className="primary" type="button" onClick={()=>onNavigate(guide.target)}>Open module <ArrowRight size={15}/></button>
+   </article>)}
+  </div>
+  <article className="surface" style={{marginTop:20}}>
+   <div className="panel-heading"><div><h3>Helpful tips</h3><p>Keep these points in mind while using the ERP.</p></div><LifeBuoy size={18}/></div>
+   <ul style={{paddingLeft:20,margin:0,color:'var(--text-muted)',fontSize:13,lineHeight:2}}>{commonTips.map(tip=><li key={tip}>{tip}</li>)}</ul>
+  </article>
+  <div className="surface" style={{marginTop:20,padding:18}}>
+   <b>Need help with something else?</b>
+   <p style={{margin:'6px 0 12px',color:'var(--text-muted)',fontSize:13}}>Contact the college's authorised ERP administrator or the person responsible for the relevant department. Do not share passwords.</p>
+   <button className="secondary" type="button" onClick={()=>onNavigate('Overview')}>Back to dashboard</button>
+  </div>
+ </section>;
+}
+
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
@@ -842,7 +895,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isSystemSettingsPage?<SystemSettingsModule/>:page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {page==='Help & Support'?<HelpSupportModule role={role} onNavigate={go}/>:isSystemSettingsPage?<SystemSettingsModule/>:page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
