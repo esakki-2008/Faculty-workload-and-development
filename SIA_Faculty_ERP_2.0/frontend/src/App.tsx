@@ -593,6 +593,43 @@ function ERPassistantModule({role}:{role:Role}) {
 }
 
 
+function InstitutionalOverviewModule({role}:{role:Role}) {
+ const isChairman=role==='Chairman';
+ const departments=[
+  {name:'Information Technology',faculty:18,progress:84,attention:'On track'},
+  {name:'Computer Science',faculty:16,progress:76,attention:'Review due'},
+  {name:'Commerce',faculty:14,progress:68,attention:'On track'},
+  {name:'Management Studies',faculty:12,progress:59,attention:'Report pending'}
+ ];
+ const priorities=isChairman?[
+  {title:'Academic quality and outcomes',detail:'Review institution-level academic performance and evidence of improvement.',owner:'Governance oversight',status:'Strategic'},
+  {title:'Faculty capacity and development',detail:'Review faculty strength, development participation and long-term capability.',owner:'Institution-wide',status:'Monitor'},
+  {title:'Institutional risk and compliance',detail:'Review unresolved governance items and accreditation evidence readiness.',owner:'Management review',status:'Monitor'}
+ ]:[
+  {title:'Department reporting completion',detail:'Follow up with departments whose workload or quality reports are still pending.',owner:'Principal office',status:'Follow up'},
+  {title:'Faculty development participation',detail:'Review participation records and identify departments needing support.',owner:'Academic leadership',status:'Review'},
+  {title:'Pending academic approvals',detail:'Review escalated workload, leave and academic-operation decisions.',owner:'Principal office',status:'Action'}
+ ];
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">{isChairman?'GOVERNANCE · INSTITUTION-WIDE VIEW':'ACADEMIC LEADERSHIP · INSTITUTION-WIDE VIEW'}</div><h1>Institutional Overview</h1><p>{isChairman?'A strategic governance snapshot of institutional capacity, academic operations and areas requiring oversight.':'A consolidated view of institutional academic operations, department reporting and leadership follow-ups.'}</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Illustrative demonstration data</b><small>All figures, department statuses and priorities on this screen are sample content for interface review. They are not verified college records or live performance measures.</small></div></div>
+  <div className="kpi-grid">
+   {[{label:'Departments represented',value:'08',note:'Illustrative institution profile',icon:Building2},{label:'Faculty strength',value:'86',note:'Sample faculty total',icon:Users},{label:'Weekly teaching hours',value:'1,248',note:'Sample reported hours',icon:BookOpen},{label:isChairman?'Governance items':'Leadership follow-ups',value:'05',note:'Sample items for review',icon:ClipboardCheck}].map(item=>{const Icon=item.icon;return <article className="kpi" key={item.label}><div className="kpi-top"><span>{item.label}</span><div className="kpi-icon"><Icon size={18}/></div></div><strong>{item.value}</strong><small>{item.note}</small><div className="kpi-line"><span style={{width:'68%'}}/></div></article>})}
+  </div>
+  <div className="content-grid">
+   <article className="surface"><div className="panel-heading"><div><h3>Department reporting snapshot</h3><p>Sample weekly teaching progress by department</p></div><ChartNoAxesCombined size={18}/></div>
+    {departments.map(d=><div className="dept-row" key={d.name}><div><b>{d.name}</b><small>{d.faculty} sample faculty · {d.attention}</small></div><strong>{d.progress}%</strong><div className="progress"><span style={{width:d.progress+'%'}}/></div></div>)}
+   </article>
+   <article className="surface"><div className="panel-heading"><div><h3>{isChairman?'Governance perspective':'Principal’s review priorities'}</h3><p>{isChairman?'Longer-term institutional oversight areas':'Operational items for academic leadership follow-up'}</p></div><ShieldCheck size={18}/></div>
+    {priorities.map((p,i)=><div className="activity-row" key={p.title}><div className={'activity-icon tone-'+(i%4)}>{i===0?<GraduationCap size={16}/>:i===1?<Users size={16}/>:<FileText size={16}/>}</div><div><b>{p.title}</b><small>{p.detail}</small><small>{p.owner}</small></div><span>{p.status}</span></div>)}
+   </article>
+  </div>
+  <article className="surface table-panel"><div className="panel-heading"><div><h3>Department status register</h3><p>Illustrative summary for leadership discussion</p></div><span className="status blue">Sample</span></div><div className="table-wrap"><table><thead><tr><th>DEPARTMENT</th><th>FACULTY</th><th>TEACHING PROGRESS</th><th>STATUS</th></tr></thead><tbody>{departments.map(d=><tr key={d.name}><td><b>{d.name}</b></td><td>{d.faculty}</td><td>{d.progress}%</td><td><span className={'status '+(d.attention==='On track'?'green':d.attention==='Review due'?'amber':'blue')}>{d.attention}</span></td></tr>)}</tbody></table></div></article>
+  <div className="surface" style={{padding:20,display:'flex',gap:14,alignItems:'flex-start'}}><div className="kpi-icon"><Activity size={18}/></div><div><b>{isChairman?'Governance note':'Leadership note'}</b><p style={{margin:'6px 0 0',color:'var(--text-muted)',fontSize:13,lineHeight:1.6}}>{isChairman?'Use this view for strategic oversight and institutional questions. Operational approvals and individual faculty records remain outside the Chairman workspace.':'Use this view to identify reporting gaps and coordinate follow-up with departments. Detailed approvals and source records remain in their respective modules.'}</p></div></div>
+ </section>;
+}
+
+
 type TeachingEntry = { id:string; date:string; subject:string; className:string; topic:string; hours:string; status:'Draft'|'Submitted' };
 const teachingSeed:TeachingEntry[] = [
  {id:'TR-DEMO-001',date:'2026-12-08',subject:'Database Management Systems',className:'SYBSc IT · Demo',topic:'Relational model',hours:'1',status:'Submitted'},
@@ -729,7 +766,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
