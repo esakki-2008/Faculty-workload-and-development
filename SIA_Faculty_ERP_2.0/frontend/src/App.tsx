@@ -663,6 +663,48 @@ function InstitutionalOverviewModule({role}:{role:Role}) {
 }
 
 
+type SystemSettings = { academicYear:string; semester:string; weeklyHours:number; sessionTimeout:number; emailNotifications:boolean; approvalAlerts:boolean; maintenanceMode:boolean };
+const defaultSystemSettings:SystemSettings={academicYear:'2026–27',semester:'Semester 1',weeklyHours:16,sessionTimeout:30,emailNotifications:true,approvalAlerts:true,maintenanceMode:false};
+function SystemSettingsModule() {
+ const [settings,setSettings]=useState<SystemSettings>(()=>readDemo('sia-system-settings',defaultSystemSettings));
+ const [message,setMessage]=useState('');
+ const [saved,setSaved]=useState(false);
+ const update=<K extends keyof SystemSettings>(key:K,value:SystemSettings[K])=>{setSettings(current=>({...current,[key]:value}));setSaved(false);};
+ const save=(event:FormEvent<HTMLFormElement>)=>{event.preventDefault();try{localStorage.setItem('sia-system-settings',JSON.stringify(settings));setMessage('Settings saved in this browser demo.');setSaved(true);}catch{setMessage('Unable to save settings. Browser storage may be unavailable or full.');}};
+ const reset=()=>{setSettings(defaultSystemSettings);try{localStorage.removeItem('sia-system-settings');}catch{}setSaved(false);setMessage('Demo settings restored to their defaults.');};
+ return <section className="module-page">
+  <div className="page-heading"><div><div className="eyebrow">ADMINISTRATION · SYSTEM CONTROL</div><h1>System Settings</h1><p>Configure academic defaults, workload parameters and workspace preferences.</p></div></div>
+  <div className="notice"><span className="notice-dot"/><div><b>Demonstration settings only</b><small>These preferences are stored in this browser. They do not change server configuration, user permissions, security policies or official college records.</small></div></div>
+  <form onSubmit={save}>
+   <article className="surface" style={{marginBottom:20}}>
+    <div className="panel-heading"><div><h3>Academic defaults</h3><p>Set the default academic period used by the ERP workspace.</p></div><CalendarDays size={18}/></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14}}>
+     <label className="auth-label">Academic year<input value={settings.academicYear} onChange={e=>update('academicYear',e.target.value)} required placeholder="e.g. 2026–27"/></label>
+     <label className="auth-label">Current semester<select value={settings.semester} onChange={e=>update('semester',e.target.value)}>{['Semester 1','Semester 2','Semester 3','Semester 4','Semester 5','Semester 6','Annual'].map(x=><option key={x}>{x}</option>)}</select></label>
+    </div>
+   </article>
+   <article className="surface" style={{marginBottom:20}}>
+    <div className="panel-heading"><div><h3>Workload parameters</h3><p>Reference value for weekly teaching workload planning.</p></div><BookOpen size={18}/></div>
+    <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(220px,1fr))',gap:14}}>
+     <label className="auth-label">Standard weekly teaching hours<input type="number" min="1" max="60" value={settings.weeklyHours} onChange={e=>update('weeklyHours',Number(e.target.value))} required/><small style={{color:'var(--text-muted)',fontWeight:400}}>Reference default: 16 hours. Confirm the approved institutional policy before use.</small></label>
+     <label className="auth-label">Demo session timeout (minutes)<select value={settings.sessionTimeout} onChange={e=>update('sessionTimeout',Number(e.target.value))}>{[15,30,45,60,120].map(x=><option key={x} value={x}>{x} minutes</option>)}</select><small style={{color:'var(--text-muted)',fontWeight:400}}>Display preference only; it does not enforce session expiry.</small></label>
+    </div>
+   </article>
+   <article className="surface" style={{marginBottom:20}}>
+    <div className="panel-heading"><div><h3>Workspace preferences</h3><p>Choose which demo alerts should be displayed when notification workflows are connected.</p></div><Bell size={18}/></div>
+    <div style={{display:'grid',gap:16}}>
+     <label style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}><input type="checkbox" checked={settings.emailNotifications} onChange={e=>update('emailNotifications',e.target.checked)}/><span><b>Email notification preference</b><small style={{display:'block',color:'var(--text-muted)'}}>Enable the preference for future email notification integration.</small></span></label>
+     <label style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}><input type="checkbox" checked={settings.approvalAlerts} onChange={e=>update('approvalAlerts',e.target.checked)}/><span><b>Approval alerts</b><small style={{display:'block',color:'var(--text-muted)'}}>Show a preference for pending approval reminders.</small></span></label>
+     <label style={{display:'flex',alignItems:'center',gap:12,cursor:'pointer'}}><input type="checkbox" checked={settings.maintenanceMode} onChange={e=>update('maintenanceMode',e.target.checked)}/><span><b>Maintenance mode indicator</b><small style={{display:'block',color:'var(--text-muted)'}}>Demo flag only; it does not block access or affect other users.</small></span></label>
+    </div>
+   </article>
+   <div style={{display:'flex',gap:10,flexWrap:'wrap',alignItems:'center'}}><button className="primary" type="submit"><CheckCircle2 size={15}/> Save settings</button><button className="secondary" type="button" onClick={reset}>Restore defaults</button>{saved&&<span className="status green">Saved locally</span>}</div>
+   {message&&<p role="status" style={{marginTop:12,color:'var(--text-muted)'}}>{message}</p>}
+  </form>
+ </section>;
+}
+
+
 type TeachingEntry = { id:string; date:string; subject:string; className:string; topic:string; hours:string; status:'Draft'|'Submitted' };
 const teachingSeed:TeachingEntry[] = [
  {id:'TR-DEMO-001',date:'2026-12-08',subject:'Database Management Systems',className:'SYBSc IT · Demo',topic:'Relational model',hours:'1',status:'Submitted'},
@@ -735,6 +777,7 @@ export default function App() {
   const isReportsPage=['Reports','Department Reports','My Reports'].includes(page);
   const isAssistantPage=page==='ERP Assistant';
   const isTeachingRegisterPage=page==='Teaching Register';
+  const isSystemSettingsPage=page==='System Settings'&&role==='Administrator';
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
@@ -799,7 +842,7 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {isSystemSettingsPage?<SystemSettingsModule/>:page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
