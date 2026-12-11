@@ -153,3 +153,29 @@
 .module-form input[type="file"]::file-selector-button{border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--text);padding:5px 8px;margin-right:8px;font:600 9px 'DM Sans';cursor:pointer}
 .module-form input[type="number"]{font-variant-numeric:tabular-nums}
 @media(max-width:760px){.module-form input[type="file"]{width:100%;min-width:0}}
+
+
+/* Department Performance filters: readable native dropdowns in both themes */
+.module-page .auth-label select {
+  display: block;
+  width: 100%;
+  min-width: 190px;
+  height: 36px;
+  margin-top: 7px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background-color: var(--surface2);
+  color: var(--text);
+  font: 500 10px 'DM Sans', sans-serif;
+  outline: none;
+  cursor: pointer;
+}
+.module-page .auth-label select:focus {
+  border-color: var(--teal);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--teal) 18%, transparent);
+}
+.module-page .auth-label select option {
+  background-color: var(--surface);
+  color: var(--text);
+}
