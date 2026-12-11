@@ -663,7 +663,8 @@ export default function App() {
    const isLeaveAttendancePage=['Leave & Attendance','Leave Requests','Leave Administration','Approvals'].includes(page);
   const isDevelopmentPage=['Faculty Development','Faculty Development Records','Accreditation Criteria','Evidence Repository','Quality Reports','My Documents'].includes(page);
   const isReportsPage=['Reports','Department Reports','My Reports'].includes(page);
-  const isAssistantPage=page==='ERP Assistant';\n  const isTeachingRegisterPage=page==='Teaching Register';
+  const isAssistantPage=page==='ERP Assistant';
+  const isTeachingRegisterPage=page==='Teaching Register';
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
   const go=(target:string)=>{setPage(target);setMobile(false)};
