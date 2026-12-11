@@ -827,6 +827,7 @@ export default function App() {
   const [showPassword,setShowPassword]=useState(false);
   const [loginMessage,setLoginMessage]=useState('');
   const [rememberDevice,setRememberDevice]=useState(true);
+  const [accessMessage,setAccessMessage]=useState('');
   const config=dashboards[role];
   const nav=workspaces[role];
   const isManagementPage=['Faculty Directory','Department Faculty','Departments','Academic Structure'].includes(page);
@@ -839,7 +840,17 @@ export default function App() {
   const isSystemSettingsPage=page==='System Settings'&&role==='Administrator';
   const filteredRows=useMemo(()=>config.rows.filter(r=>!query||(r.primary+' '+r.secondary+' '+r.values.join(' ')).toLowerCase().includes(query.toLowerCase())),[config,query]);
   const toggleTheme=()=>{const next=!dark;setDark(next);localStorage.setItem('sia-theme',next?'dark':'light')};
-  const go=(target:string)=>{setPage(target);setMobile(false)};
+  const go=(target:string)=>{
+    if(!nav.includes(target)&&target!=='Help & Support'){
+      setPage('Overview');
+      setAccessMessage(`Access restricted: ${role} does not have permission to open ${target}.`);
+      setMobile(false);
+      return;
+    }
+    setAccessMessage('');
+    setPage(target);
+    setMobile(false);
+  };
   const handleDemoLogin=(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
     if(!loginEmail.trim()||!loginPassword.trim()){setLoginMessage('Enter an email address and password to continue.');return;}
@@ -901,7 +912,8 @@ export default function App() {
     <section className="main-area">
       <header className="topbar"><div className="top-left"><button className="icon-btn mobile-menu" onClick={()=>setMobile(true)} aria-label="Open menu"><Menu size={18}/></button><div><small>THE S.I.A. COLLEGE OF HIGHER EDUCATION</small><b>{page}</b></div></div><div className="top-actions"><label className="search"><Search size={16}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search dashboard records..." aria-label="Search dashboard records"/></label><button className="icon-btn notification" title="Notifications"><Bell size={18}/></button><button className="icon-btn" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button><div className="top-user"><div className="avatar">ER</div><span><b>ERP Demo User</b><small>{role}</small></span></div></div></header>
       <main>
-        {page==='Help & Support'?<HelpSupportModule role={role} onNavigate={go}/>:isSystemSettingsPage?<SystemSettingsModule/>:page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
+        {accessMessage&&<div className="notice" role="status"><span className="notice-dot"/><div><b>Page not available in this workspace</b><small>{accessMessage}</small></div></div>}
+        {(!nav.includes(page)&&page!=='Help & Support')?<section className="module-page"><div className="notice" role="alert"><span className="notice-dot"/><div><b>Access restricted</b><small>This page is not included in the {role} workspace. Return to the dashboard or contact the Administrator if access is required.</small></div></div><button className="primary" onClick={()=>go('Overview')}>Back to dashboard</button></section>:page==='Help & Support'?<HelpSupportModule role={role} onNavigate={go}/>:isSystemSettingsPage?<SystemSettingsModule/>:page==='Department Performance'?<DepartmentPerformanceModule role={role}/>:page==='Institutional Overview'?<InstitutionalOverviewModule role={role}/>:isTeachingRegisterPage?<TeachingRegisterModule role={role}/>:isAssistantPage?<ERPassistantModule role={role}/>:isReportsPage?<ReportsModule role={role}/>:isManagementPage?<ManagementModule page={page} role={role}/>:isWorkloadTimetablePage?<WorkloadTimetableModule page={page} role={role}/>:isLeaveAttendancePage?<LeaveAttendanceModule page={page} role={role}/>:isDevelopmentPage?<FacultyDevelopmentModule page={page} role={role}/>:<>
         <div className="page-heading"><div><div className="eyebrow">{config.eyebrow}</div><h1>{page==='Overview'?config.welcome:page}</h1><p>{page==='Overview'?config.description:`${page} · ${role} workspace preview. Module functionality will be delivered in the next development batches.`}</p></div><div className="heading-actions"><button className="secondary" onClick={()=>go(role==='Faculty'?'My Reports':'Reports')}><FileText size={15}/> View reports</button><button className="primary" onClick={()=>go(config.actions[0].target)}><ClipboardList size={15}/> Quick action</button></div></div>
         <div className="notice"><span className="notice-dot"/><div><b>Frontend demonstration workspace</b><small>All figures and records are illustrative sample data. No backend connection or real institutional records are active.</small></div></div>
         <div className="section-title"><div><h2>{role==='Faculty'?'Your weekly snapshot':role==='Principal'?'Institutional snapshot':role==='HOD'?'Department snapshot':'Institution snapshot'}</h2><p>Role-specific indicators for the current academic term</p></div><span className="period">Current semester <ChevronDown size={13}/></span></div>
