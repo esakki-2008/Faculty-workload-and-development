@@ -1,70 +1,69 @@
-# SIA Faculty ERP — College Dashboard Prototype
+# SIA Faculty ERP 2.0
 
-A standalone, browser-based prototype for faculty workload planning, weekly teaching records, absence adjustments, extra-hour approvals, leave management and professional development tracking.
+The active project is **SIA Faculty ERP 2.0**, located in `SIA_Faculty_ERP_2.0/`. It is a frontend-first college ERP for faculty administration, academic operations, workload and timetable management, leave and approvals, faculty development, accreditation evidence and institutional reporting.
 
-## Run locally
+> The original single-file dashboard prototype described in earlier versions of this README is a legacy prototype. The active 2.0 application is the React + TypeScript + Vite frontend in `SIA_Faculty_ERP_2.0/frontend/`.
 
-No build tools or package installation are required.
+## Current status
 
-1. Download or clone this repository.
-2. Open `index.html` in a modern browser (Chrome or Edge recommended).
-3. Sign in with one of the sample accounts below.
+- Frontend modules and role-aware navigation are implemented for the current demo scope.
+- Frontend manual QA and production build have been completed for the current phase.
+- The Administrator sign-in screen is separated at the `/admin` URL.
+- The FastAPI backend is currently a foundation scaffold; secure authentication, server-side permissions, database-backed modules and frontend integration are still pending.
+- No deployment is configured.
 
-## Demo accounts
+## Roles and login routes
 
-| Role | Username | Password |
-|---|---|---|
-| Head of Department (HOD) | `hod` | `Hod@123` |
-| Faculty | `faculty` | `Faculty@123` |
-| Principal / Management | `principal` | `Principal@123` |
-| Administrator | `admin` | `Admin@123` |
+The application has five workspaces: Administrator, Principal, Chairman, HOD and Faculty.
 
-For the administrator login, append `#secure-admin-login` to the page URL before opening the login screen.
+When the frontend dev server is running:
 
-These are demonstration credentials only. They are visible in the client-side source and must never be used for real accounts.
+- Normal ERP login: `http://localhost:5173/`
+- Administrator portal: `http://localhost:5173/admin`
 
-## Main capabilities
+Administrator is hidden from the normal role selector.
 
-- Four role-specific dashboards: Administrator, HOD, Faculty and Principal / Management.
-- Faculty, department and subject catalogues.
-- Teaching assignments with automatic theory, practical and tutorial credit-to-hour conversion.
-- Weekly teaching register and timetable with faculty/class overlap checks.
-- Absence adjustments and substitute-teacher credit attribution.
-- Extra teaching-hour requests with HOD and administrator approval stages.
-- Leave requests and approval workflow.
-- Faculty development records for FDPs, research, publications, workshops and conferences.
-- Certificate attachment and download in the local prototype.
-- Workload, teaching, adjustment, payment and development reports with CSV export and print support.
-- Configurable credit conversion and extra-hour rate.
+## Run the frontend
 
-## Workload and payment rules
+```powershell
+cd SIA_Faculty_ERP_2.0/frontend
+npm install
+npm run dev
+```
 
-- Standard teaching workload: **16 completed teaching hours per faculty member per week**.
-- Assignment hours are calculated from theory, practical and tutorial credits using the configurable conversion values in Settings.
-- Only completed hours above 16 are treated as excess.
-- Extra payment is limited to the lesser of the completed excess hours and extra hours with final **Approved** status.
-- A request marked **HOD Approved** is not payable until it reaches final **Approved** status.
-- The substitute receives credit for a completed substituted lecture. The original teacher's missed lecture remains marked as adjusted and is not credited to the original teacher.
+Open the local URL printed by Vite. Use `http://localhost:5173/admin` for the separate Administrator sign-in screen.
 
-Default conversion values in the sample data are 1 hour per theory credit, 2 hours per practical credit and 1 hour per tutorial credit. The administrator can change these values in the prototype.
+## Build the frontend
 
-## Technology
+```powershell
+cd SIA_Faculty_ERP_2.0/frontend
+npm run build
+```
 
-- HTML5
-- CSS3
-- Vanilla JavaScript
-- Browser `localStorage` for prototype persistence
+## Run the backend scaffold
 
-The dashboard is intentionally packaged as a single self-contained HTML file. Styling, scripts and the sample brand image are embedded in `index.html`; there are no separate runtime assets or npm dependencies.
+```powershell
+cd SIA_Faculty_ERP_2.0/backend
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn app.main:app --reload
+```
 
-## Data and security limitations
+API documentation: `http://127.0.0.1:8000/docs`  
+Health check: `http://127.0.0.1:8000/api/v1/health`
 
-This is a **prototype**, not a production-ready institutional ERP.
+The backend is not yet a complete production API. See the [2.0 project README](SIA_Faculty_ERP_2.0/README.md) for current architecture, setup and limitations.
 
-- Demo credentials and role checks run in client-side JavaScript and are not secure authentication or authorization.
-- Data is stored in the current browser's `localStorage`; it is not shared across users or devices.
-- Do not enter real student, employee, payroll or confidential institutional data.
-- Certificate attachments are stored in browser storage and are subject to browser storage limits.
-- Production deployment requires a backend API, database, server-side authentication and role-based authorization, input validation, audit controls, secure file storage, backups and deployment hardening.
+## Important security notice
 
-See [Project workflow rules](docs/WORKFLOW_RULES.md) and the [manual test checklist](docs/TESTING_CHECKLIST.md).
+The current frontend uses demo login behavior and browser localStorage. The `/admin` route is a UI separation only, not a secure access boundary. Do not enter real student, employee, payroll or confidential institutional information. Production use requires real authentication, server-side role-based authorization, secure database and file storage, audit logging, backups and security testing.
+
+## Project documentation
+
+- [SIA Faculty ERP 2.0 README](SIA_Faculty_ERP_2.0/README.md)
+- [Frontend README](SIA_Faculty_ERP_2.0/frontend/README.md)
+- [Implementation roadmap](SIA_Faculty_ERP_2.0/docs/IMPLEMENTATION_ROADMAP.md)
+- [QA acceptance checklist](SIA_Faculty_ERP_2.0/docs/QA_ACCEPTANCE_CHECKLIST.md)
+- [Frontend security review](SIA_Faculty_ERP_2.0/docs/FRONTEND_SECURITY_REVIEW.md)
