@@ -242,7 +242,6 @@ const initialTimetable:TimetableRecord[]=[
 function WorkloadTimetableModule({page,role}:{page:string;role:Role}) {
  const [work,setWork]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
  const [extraApprovalHours,setExtraApprovalHours]=useState<Record<string,string>>({});
- const [extraApprovalHours,setExtraApprovalHours]=useState<Record<string,string>>({});
  const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
  const [faculty]=useState<FacultyRecord[]>(()=>readDemo('sia-faculty-records',initialFaculty));
  const [departments]=useState<DepartmentRecord[]>(()=>readDemo('sia-departments',initialDepartments));
@@ -317,6 +316,7 @@ function LeaveAttendanceModule({page,role}:{page:string;role:Role}) {
  const [attendance,setAttendance]=useState<AttendanceRecord[]>(()=>readDemo('sia-attendance-records',initialAttendance));
  const [slots,setSlots]=useState<TimetableRecord[]>(()=>readDemo('sia-timetable-records',initialTimetable));
  const [work,setWork]=useState<WorkRecord[]>(()=>readDemo('sia-workload-records',initialWork));
+ const [extraApprovalHours,setExtraApprovalHours]=useState<Record<string,string>>({});
  const [form,setForm]=useState({faculty:'Dr. Meera Shah',type:'Casual' as LeaveRecord['type'],from:'2026-12-14',to:'2026-12-14',reason:''});
  const [attForm,setAttForm]=useState({date:'2026-12-10',faculty:'Dr. Meera Shah',status:'Present' as AttendanceRecord['status'],note:''});
  const [filter,setFilter]=useState('All');const [search,setSearch]=useState('');const [message,setMessage]=useState('');
