@@ -1,30 +1,115 @@
 # SIA Faculty ERP 2.0
 
-A local-first college ERP for faculty administration, academic operations, workload management, accreditation evidence and institutional reporting. The five roles are Administrator, Principal, Chairman, HOD and Faculty. An optional role-aware ERP assistant chatbot will answer questions and retrieve authorized records; it will not perform autonomous approvals or operational changes.
+A frontend-first college ERP project for The S.I.A. College of Higher Education. It is designed to support faculty administration, academic operations, workload and timetable management, leave and approvals, faculty development, accreditation evidence and institutional reporting.
 
-## Current status
+## Project status
 
-- The existing repository prototype remains available at the repository root (`index.html`).
-- `backend/` contains the FastAPI foundation with environment-based configuration, database session management, CORS configuration and a health endpoint.
-- `docs/IMPLEMENTATION_ROADMAP.md` defines the phased implementation plan.
-- Frontend migration and domain modules are planned next; no deployment is configured.
+**Frontend implementation and manual QA: complete for the current demo phase.** The frontend build succeeds and the main role-based workspaces and module routes have been manually checked.
 
-## Run the API locally
+**Backend: foundation only; implementation is the next phase.** The FastAPI scaffold exists, but production authentication, database-backed APIs, server-side authorization and frontend integration are not complete.
 
-```bash
+No deployment is configured.
+
+## User roles
+
+The application has exactly five workspaces:
+
+1. Administrator
+2. Principal
+3. Chairman
+4. HOD (Head of Department)
+5. Faculty
+
+## Login routes
+
+Run the frontend locally and open the appropriate route:
+
+- Normal ERP login: `http://localhost:5173/`
+- Separate Administrator portal: `http://localhost:5173/admin`
+
+Administrator is intentionally hidden from the normal login role selector. The administrator portal has its own sign-in screen.
+
+> **Demo limitation:** Login currently accepts any non-empty email and password. The route separation and role checks are frontend behavior only; they are not a security boundary. Real authentication and server-side role enforcement are planned for the backend phase.
+
+## Frontend modules
+
+The current frontend includes:
+
+- Faculty directory, departments and academic structure
+- Workload allocation and timetable management
+- Leave, attendance, substitute management and approvals
+- Teaching Register
+- Faculty Development and Faculty Development Records
+- Accreditation Criteria and Evidence Repository
+- Quality Reports and general Reports
+- Institutional Overview and Department Performance
+- System Settings
+- My Documents
+- Read-only ERP Assistant
+- Help & Support
+
+Module visibility and navigation are role-aware in the frontend demo. Server-side permissions are not yet active.
+
+## Run the frontend locally
+
+Requirements: Node.js and npm.
+
+```powershell
+cd SIA_Faculty_ERP_2.0/frontend
+npm install
+npm run dev
+```
+
+Open the local URL printed by Vite (normally `http://localhost:5173`). To open the Administrator portal, visit `http://localhost:5173/admin`.
+
+## Build the frontend
+
+```powershell
+cd SIA_Faculty_ERP_2.0/frontend
+npm run build
+```
+
+## Backend foundation
+
+The backend directory contains an initial FastAPI scaffold, configuration, database session setup, API router and health endpoint.
+
+To run the API scaffold locally:
+
+```powershell
 cd SIA_Faculty_ERP_2.0/backend
 python -m venv .venv
-# Windows: .venv\\Scripts\\activate
-# macOS/Linux: source .venv/bin/activate
+.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-copy .env.example .env  # Windows (or cp .env.example .env on macOS/Linux)
+Copy-Item .env.example .env
 uvicorn app.main:app --reload
 ```
 
-Open `http://127.0.0.1:8000/docs` for API documentation and `http://127.0.0.1:8000/api/v1/health` for the health check.
+When running, API documentation is normally available at `http://127.0.0.1:8000/docs` and the health endpoint at `http://127.0.0.1:8000/api/v1/health`. Database configuration is controlled through the backend environment file; PostgreSQL is the intended target for the full application.
 
-SQLite is used by default for initial local development unless `DATABASE_URL` is configured. PostgreSQL is the target database.
+## Technology
 
-## Security note
+- Frontend: React, TypeScript, Vite, Tailwind CSS and lucide-react
+- Backend foundation: Python and FastAPI
+- Planned persistence: PostgreSQL with SQLAlchemy/Alembic
+- Current demo persistence: browser localStorage
 
-The existing prototype uses browser localStorage and demo credentials. It is for demonstration only and must not store real faculty or institutional records. The 2.0 backend is a foundation, not yet production-secure; authentication, authorization, migrations, audit logging and data validation must be implemented and tested before real data is used.
+## Data, privacy and security
+
+This is still a frontend demo, not a production-ready institutional ERP.
+
+- Demo login is not real authentication.
+- Role checks run in the browser and can be bypassed; the backend does not yet enforce role permissions.
+- Demo records are stored in browser localStorage and are not shared between users or devices.
+- Do not enter real student, employee, payroll, confidential or sensitive institutional information.
+- Uploaded demo documents are stored locally in the browser and are not managed by secure server-side file storage.
+- Do not commit real college records, personal data, credentials, API keys or secrets to the repository.
+
+Before real institutional use, the project needs secure authentication, password hashing, server-side RBAC, database migrations, validation, audit logging, secure document storage, backups, recovery procedures, security testing and an approved deployment process.
+
+## Project documentation
+
+- [Implementation roadmap](docs/IMPLEMENTATION_ROADMAP.md)
+- [QA acceptance checklist](docs/QA_ACCEPTANCE_CHECKLIST.md)
+- [Frontend security review](docs/FRONTEND_SECURITY_REVIEW.md)
+- [Real data collection plan](docs/REAL_DATA_COLLECTION_PLAN.md)
+- [Frontend README](frontend/README.md)
