@@ -812,16 +812,24 @@ function HelpSupportModule({role,onNavigate}:{role:Role;onNavigate:(page:string)
  </section>;
 }
 
+const isAdminRoute=window.location.pathname.replace(/\/+$/,'')==='/admin';
 function loadDemoSession():{role:Role;authenticated:boolean} {
   try {
     const saved=localStorage.getItem('sia-demo-session')||sessionStorage.getItem('sia-demo-session');
-    if(saved){const parsed=JSON.parse(saved) as {role?:Role};if(parsed.role&&Object.prototype.hasOwnProperty.call(workspaces,parsed.role))return {role:parsed.role,authenticated:true};}
+    if(saved){
+      const parsed=JSON.parse(saved) as {role?:Role};
+      if(parsed.role&&Object.prototype.hasOwnProperty.call(workspaces,parsed.role)){
+        if(parsed.role==='Administrator'&&!isAdminRoute)return {role:'Faculty',authenticated:false};
+        if(isAdminRoute&&parsed.role!=='Administrator')return {role:'Administrator',authenticated:false};
+        return {role:parsed.role,authenticated:true};
+      }
+    }
   } catch {}
-  return {role:'Administrator',authenticated:false};
+  return {role:isAdminRoute?'Administrator':'Faculty',authenticated:false};
 }
 export default function App() {
   const [initialSession]=useState(loadDemoSession);
-  const [role,setRole]=useState<Role>(initialSession.role);
+  const [role,setRole]=useState<Role>(isAdminRoute?'Administrator':initialSession.role);
   const [page,setPage]=useState('Overview');
   const [dark,setDark]=useState(()=>localStorage.getItem('sia-theme')!=='light');
   const [mobile,setMobile]=useState(false);
@@ -859,6 +867,8 @@ export default function App() {
   const handleDemoLogin=(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
     if(!loginEmail.trim()||!loginPassword.trim()){setLoginMessage('Enter an email address and password to continue.');return;}
+    if(isAdminRoute&&role!=='Administrator'){setLoginMessage('Administrator access is available only through the admin portal.');return;}
+    if(!isAdminRoute&&role==='Administrator'){setLoginMessage('Use the separate /admin portal for Administrator access.');return;}
     setLoginMessage('');
     const demoSession=JSON.stringify({role,email:loginEmail.trim()});
     if(rememberDevice){localStorage.setItem('sia-demo-session',demoSession);sessionStorage.removeItem('sia-demo-session');}
@@ -883,27 +893,29 @@ export default function App() {
       <div className="auth-orb auth-orb-one"/><div className="auth-orb auth-orb-two"/>
     </section>
     <section className="auth-panel">
-      <div className="auth-panel-top"><span>Welcome to your workspace</span><button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button></div>
+      <div className="auth-panel-top"><span>{isAdminRoute?'Administrator portal':'Welcome to your workspace'}</span><button className="icon-btn" onClick={toggleTheme} aria-label="Toggle theme">{dark?<Sun size={18}/>:<Moon size={18}/>}</button></div>
       <div className="auth-card">
         <div className="auth-mobile-brand"><div className="brand-mark">S</div><b>SIA FACULTY ERP</b></div>
         <div className="auth-card-icon"><LockKeyhole size={21}/></div>
-        <div className="eyebrow">SECURE WORKSPACE ACCESS</div>
-        <h2>Sign in to ERP</h2>
-        <p className="auth-subtitle">Enter your details and choose your workspace to continue.</p>
+        <div className="eyebrow">{isAdminRoute?'ADMINISTRATOR ACCESS':'SECURE WORKSPACE ACCESS'}</div>
+        <h2>{isAdminRoute?'Administrator sign in':'Sign in to ERP'}</h2>
+        <p className="auth-subtitle">{isAdminRoute?'Sign in to the separate administration portal.':'Enter your details and choose your workspace to continue.'}</p>
         <form onSubmit={handleDemoLogin}>
           <label className="auth-label" htmlFor="login-email">Email address</label>
           <div className="auth-input-wrap"><Mail size={17}/><input id="login-email" type="email" autoComplete="username" placeholder="name@thesiacollege.com" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)} required/></div>
           <label className="auth-label" htmlFor="login-password">Password</label>
           <div className="auth-input-wrap"><LockKeyhole size={17}/><input id="login-password" type={showPassword?'text':'password'} autoComplete="current-password" placeholder="Enter your password" value={loginPassword} onChange={e=>setLoginPassword(e.target.value)} required/><button type="button" className="password-toggle" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?'Hide password':'Show password'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div>
           <div className="auth-options"><label className="remember-option"><input type="checkbox" checked={rememberDevice} onChange={e=>setRememberDevice(e.target.checked)}/> Remember this device</label><button type="button" onClick={()=>setLoginMessage('Password recovery will be enabled after secure backend authentication is connected.')}>Forgot password?</button></div>
+          {isAdminRoute?<div className="admin-portal-label"><ShieldCheck size={17}/><span>Administrator workspace</span></div>:<>
           <label className="auth-label" htmlFor="login-role">Choose your workspace</label>
-          <div className="auth-input-wrap auth-select-wrap"><ShieldCheck size={17}/><select id="login-role" value={role} onChange={e=>setRole(e.target.value as Role)}>{Object.keys(workspaces).map(x=><option key={x}>{x}</option>)}</select><ChevronDown size={16}/></div>
+          <div className="auth-input-wrap auth-select-wrap"><ShieldCheck size={17}/><select id="login-role" value={role} onChange={e=>setRole(e.target.value as Role)}>{Object.keys(workspaces).filter(x=>x!=='Administrator').map(x=><option key={x}>{x}</option>)}</select><ChevronDown size={16}/></div>
+          </>}
           {loginMessage&&<div className="auth-message" role="status">{loginMessage}</div>}
           <button className="auth-submit" type="submit">Continue to workspace <ArrowRight size={17}/></button>
         </form>
         <div className="auth-demo-note"><ShieldCheck size={15}/><span><b>Demo sign-in</b> — this preview accepts any non-empty email and password. Real account verification will be connected with the backend later.</span></div>
       </div>
-      <div className="auth-panel-footer">© 2026 The S.I.A. College of Higher Education <span>Privacy · Help & support</span></div>
+      <div className="auth-panel-footer">© 2026 The S.I.A. College of Higher Education <span>{isAdminRoute?'Restricted administrator portal':'Privacy · Help & support'}</span></div>
     </section>
   </div>;
   return <div className={'app '+(dark?'dark':'light')}>
